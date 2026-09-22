@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1340" viewBox="0 0 1600 1340" fill="none" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">SMEsCloud deployment flow</title>
+  <desc id="diagram-desc">Customer code, a container image, or a business application flows through SMEsCloud deployment into a secure tenant namespace containing a service, database, background job, and shared persistent storage, with monitoring, backup, and support.</desc>
+
+  <defs>
+    <linearGradient id="deployment-gradient" x1="470" y1="320" x2="1130" y2="485" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3267E3"/>
+      <stop offset="0.52" stop-color="#4154D8"/>
+      <stop offset="1" stop-color="#6550D9"/>
+    </linearGradient>
+    <linearGradient id="namespace-gradient" x1="150" y1="585" x2="1450" y2="1105" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F8FF"/>
+      <stop offset="0.55" stop-color="#FAFCFF"/>
+      <stop offset="1" stop-color="#F2FBFA"/>
+    </linearGradient>
+    <linearGradient id="storage-gradient" x1="340" y1="970" x2="1260" y2="1075" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EAF5FF"/>
+      <stop offset="1" stop-color="#E6FAF6"/>
+    </linearGradient>
+    <linearGradient id="operations-gradient" x1="250" y1="1190" x2="1350" y2="1290" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102A52"/>
+      <stop offset="1" stop-color="#173C62"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L11 6L1 11Z" fill="#607EB6"/>
+    </marker>
+
+    <symbol id="icon-code" viewBox="0 0 64 64">
+      <path d="M24 18L10 32L24 46M40 18L54 32L40 46M36 10L28 54"/>
+    </symbol>
+    <symbol id="icon-container" viewBox="0 0 64 64">
+      <path d="M32 7L55 19.5V44.5L32 57L9 44.5V19.5L32 7Z"/>
+      <path d="M9 19.5L32 32L55 19.5M32 32V57M20.5 13.5L43.5 26"/>
+    </symbol>
+    <symbol id="icon-app" viewBox="0 0 64 64">
+      <rect x="7" y="9" width="50" height="46" rx="7"/>
+      <path d="M7 21H57M17 15H17.2M24 15H24.2"/>
+      <rect x="15" y="29" width="13" height="9" rx="2"/>
+      <rect x="36" y="29" width="13" height="9" rx="2"/>
+      <rect x="15" y="44" width="34" height="5" rx="2.5"/>
+    </symbol>
+    <symbol id="icon-deploy" viewBox="0 0 64 64">
+      <path d="M17 47H48C55.2 47 60 42.5 60 36C60 29.8 55.3 25.4 49.4 25C47.8 16.9 41.3 12 33 12C24.3 12 17.6 18.1 16.6 26.7C9.9 27.5 5 31.9 5 37.7C5 43.3 9.4 47 17 47Z"/>
+      <path d="M32 54V30M23 39L32 30L41 39"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 64 64">
+      <path d="M32 6L53 14V29C53 42.8 44.7 53 32 58C19.3 53 11 42.8 11 29V14L32 6Z"/>
+      <path d="M21 31L28.5 38.5L44 23"/>
+    </symbol>
+    <symbol id="icon-service" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="24"/>
+      <path d="M8 32H56M32 8C39 15.3 43 23.5 43 32C43 40.5 39 48.7 32 56M32 8C25 15.3 21 23.5 21 32C21 40.5 25 48.7 32 56"/>
+    </symbol>
+    <symbol id="icon-database" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="14" rx="22" ry="8"/>
+      <path d="M10 14V32C10 36.4 19.8 40 32 40C44.2 40 54 36.4 54 32V14M10 32V50C10 54.4 19.8 58 32 58C44.2 58 54 54.4 54 50V32"/>
+    </symbol>
+    <symbol id="icon-job" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="23"/>
+      <path d="M32 18V32L42 38M19 9L11 17M45 9L53 17M9 32H4M60 32H55"/>
+      <path d="M20 53L16 59M44 53L48 59"/>
+    </symbol>
+    <symbol id="icon-storage" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="14" rx="23" ry="8"/>
+      <path d="M9 14V28C9 32.4 19.3 36 32 36C44.7 36 55 32.4 55 28V14M9 28V42C9 46.4 19.3 50 32 50C44.7 50 55 46.4 55 42V28M9 42V50C9 54.4 19.3 58 32 58C44.7 58 55 54.4 55 50V42"/>
+    </symbol>
+    <symbol id="icon-monitor" viewBox="0 0 64 64">
+      <rect x="7" y="9" width="50" height="39" rx="6"/>
+      <path d="M14 32H22L27 21L34 40L40 28L44 32H51M24 56H40M32 48V56"/>
+    </symbol>
+    <symbol id="icon-backup" viewBox="0 0 64 64">
+      <path d="M16 18C20.3 12.5 26 9 33 9C45.7 9 56 19.3 56 32C56 44.7 45.7 55 33 55C21.4 55 11.8 46.4 10.2 35"/>
+      <path d="M8 17L16 18L17 10M21 32H33V20M33 32L42 38"/>
+    </symbol>
+    <symbol id="icon-support" viewBox="0 0 64 64">
+      <path d="M10 35V30C10 17.8 19.8 8 32 8C44.2 8 54 17.8 54 30V35"/>
+      <rect x="7" y="31" width="11" height="18" rx="5"/>
+      <rect x="46" y="31" width="11" height="18" rx="5"/>
+      <path d="M51 49C49.5 56 42.5 58 35 58H30"/>
+    </symbol>
+  </defs>
+
+  <!-- Top inputs -->
+  <g>
+    <rect x="120" y="80" width="360" height="150" rx="28" fill="#FFFFFF" stroke="#DCE6F4" stroke-width="2"/>
+    <rect x="620" y="80" width="360" height="150" rx="28" fill="#FFFFFF" stroke="#DCE6F4" stroke-width="2"/>
+    <rect x="1120" y="80" width="360" height="150" rx="28" fill="#FFFFFF" stroke="#DCE6F4" stroke-width="2"/>
+  </g>
+  <g>
+    <circle cx="190" cy="155" r="40" fill="#EAF1FF"/>
+    <g color="#3568DF" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#icon-code" x="161" y="126" width="58" height="58"/>
+    </g>
+    <text x="250" y="164" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">Customer Code</text>
+
+    <circle cx="690" cy="155" r="40" fill="#EDEBFF"/>
+    <g color="#6550D9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#icon-container" x="661" y="126" width="58" height="58"/>
+    </g>
+    <text x="750" y="164" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">Container</text>
+
+    <circle cx="1190" cy="155" r="40" fill="#E7F8F4"/>
+    <g color="#149A89" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#icon-app" x="1161" y="126" width="58" height="58"/>
+    </g>
+    <text x="1250" y="164" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">Business App</text>
+  </g>
+
+  <!-- Inputs converge into deployment -->
+  <g fill="none" stroke="#607EB6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 230V275H800"/>
+    <path d="M800 230V275"/>
+    <path d="M1300 230V275H800"/>
+    <path d="M800 275V312" marker-end="url(#arrow)"/>
+  </g>
+  <circle cx="800" cy="275" r="7" fill="#607EB6"/>
+
+  <!-- SMEsCloud deployment -->
+  <g>
+    <rect x="470" y="320" width="660" height="165" rx="36" fill="url(#deployment-gradient)"/>
+  </g>
+  <circle cx="570" cy="402" r="55" fill="#FFFFFF" fill-opacity="0.14"/>
+  <g color="#FFFFFF" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-deploy" x="538" y="370" width="64" height="64"/>
+  </g>
+  <text x="655" y="414" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="41" font-weight="650">SMEsCloud Deployment</text>
+
+  <path d="M800 485V558" fill="none" stroke="#607EB6" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+  <!-- Tenant namespace -->
+  <g>
+    <rect x="110" y="575" width="1380" height="530" rx="44" fill="url(#namespace-gradient)" stroke="#C8D8F1" stroke-width="2.5"/>
+  </g>
+  <rect x="475" y="605" width="650" height="80" rx="40" fill="#FFFFFF" stroke="#D7E2F2" stroke-width="2"/>
+  <circle cx="530" cy="645" r="29" fill="#E8F0FF"/>
+  <g color="#3568DF" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-shield" x="508" y="623" width="44" height="44"/>
+  </g>
+  <text x="590" y="656" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="34" font-weight="600"><tspan>Secure Tenant Namespace</tspan></text>
+
+  <!-- Namespace branching -->
+  <g fill="none" stroke="#7891BF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M800 685V720"/>
+    <path d="M360 720H1240"/>
+    <path d="M360 720V747" marker-end="url(#arrow)"/>
+    <path d="M800 720V747" marker-end="url(#arrow)"/>
+    <path d="M1240 720V747" marker-end="url(#arrow)"/>
+  </g>
+  <circle cx="800" cy="720" r="6" fill="#7891BF"/>
+
+  <!-- Workload components -->
+  <g>
+    <rect x="170" y="755" width="380" height="145" rx="28" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+    <rect x="610" y="755" width="380" height="145" rx="28" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+    <rect x="1050" y="755" width="380" height="145" rx="28" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2"/>
+  </g>
+  <circle cx="245" cy="827" r="40" fill="#EAF1FF"/>
+  <g color="#3568DF" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-service" x="216" y="798" width="58" height="58"/>
+  </g>
+  <text x="305" y="838" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="34" font-weight="600">Service</text>
+
+  <circle cx="685" cy="827" r="40" fill="#EDEBFF"/>
+  <g color="#6550D9" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-database" x="656" y="798" width="58" height="58"/>
+  </g>
+  <text x="745" y="838" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="34" font-weight="600">Database</text>
+
+  <circle cx="1125" cy="827" r="40" fill="#E7F8F4"/>
+  <g color="#149A89" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-job" x="1096" y="798" width="58" height="58"/>
+  </g>
+  <text x="1185" y="818" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">
+    <tspan x="1185" dy="0">Background</tspan>
+    <tspan x="1185" dy="37">Job</tspan>
+  </text>
+
+  <!-- Components connect to shared storage -->
+  <g fill="none" stroke="#7891BF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M360 900V935H610V962" marker-end="url(#arrow)"/>
+    <path d="M800 900V962" marker-end="url(#arrow)"/>
+    <path d="M1240 900V935H990V962" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <rect x="340" y="970" width="920" height="105" rx="30" fill="url(#storage-gradient)" stroke="#BFDCD9" stroke-width="2"/>
+  </g>
+  <circle cx="420" cy="1022" r="37" fill="#FFFFFF" fill-opacity="0.86"/>
+  <g color="#148D81" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-storage" x="393" y="995" width="54" height="54"/>
+  </g>
+  <text x="480" y="1034" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="650">Persistent Storage</text>
+  <path d="M800 1075V1178" fill="none" stroke="#607EB6" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+
+  <!-- Operations layer -->
+  <g>
+    <rect x="250" y="1190" width="1100" height="100" rx="34" fill="url(#operations-gradient)"/>
+  </g>
+  <path d="M616.7 1214V1266M983.3 1214V1266" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+
+  <g color="#8EC5FF" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-monitor" x="305" y="1215" width="50" height="50"/>
+  </g>
+  <text x="375" y="1253" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">Monitoring</text>
+
+  <g color="#A9A3FF" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-backup" x="694" y="1215" width="50" height="50"/>
+  </g>
+  <text x="765" y="1253" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">Backup</text>
+
+  <g color="#71E0C9" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-support" x="1065" y="1215" width="50" height="50"/>
+  </g>
+  <text x="1134" y="1253" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="600">Support</text>
+</svg>

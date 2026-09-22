@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 410" role="img" aria-labelledby="title desc">
+  <title id="title">Developer working with SMEsCloud support</title>
+  <desc id="desc">A developer with glasses and a beard works on a laptop in a blue lounge chair beside a plant and coffee.</desc>
+  <path fill="#eaf4ff" d="M0 282c43-36 92-37 135-14 43 23 81 17 124-7 47-27 92-27 139 3 48 31 93 29 162-12v158H0Z"/>
+  <circle cx="83" cy="106" r="92" fill="#dbeafe"/>
+  <circle cx="197" cy="59" r="76" fill="#eff6ff"/>
+  <circle cx="438" cy="184" r="92" fill="#dbeafe"/>
+  <ellipse cx="278" cy="370" rx="243" ry="20" fill="#bfdbfe"/>
+
+  <path fill="#15803d" d="M58 323c-17-49-5-87 27-113 7 41-3 80-27 113Zm10-61c-39-14-55-44-51-76 33 12 53 42 51 76Zm27 61c2-47 27-78 61-97-2 44-26 80-61 97Z"/>
+  <path fill="#4ade80" d="M84 329c-7-45 9-81 41-106 2 43-13 78-41 106Zm-2-62c-30-18-44-47-37-77 29 17 43 46 37 77Z"/>
+  <path fill="#f8fafc" d="M38 318h83l-12 46H49Z"/>
+  <path fill="#cbd5e1" d="M31 318h97l-14 12H44Z"/>
+
+  <path fill="#2563eb" d="M145 351c-31-45-26-121 10-163 32-37 84-43 126-11 31 24 55 69 63 136l-57 34Z"/>
+  <path fill="#1d4ed8" d="M134 341c-21-50-13-125 17-163 16-20 35-29 56-31-28 49-28 129 1 189Z"/>
+  <path fill="#60a5fa" d="M302 314c19-58 12-112-18-149 32 18 57 68 60 126Z"/>
+
+  <path fill="#263a59" d="M197 215c-27 37-40 88-32 137h142c-9-55-6-94 11-128-29-31-94-37-121-9Z"/>
+  <path fill="#1e293b" d="M229 214c7 44 8 94 1 138h-64c-10-54-2-106 31-137Z"/>
+  <path fill="#334155" d="M274 222c17 23 28 61 30 100l-38 16c-3-43-10-83-19-114Z"/>
+
+  <circle cx="231" cy="126" r="53" fill="#b96f4e"/>
+  <path fill="#172b4d" d="M180 122c-2-43 24-74 63-74 41 0 64 30 59 72-16-17-35-24-59-22-25 2-43 12-63 31Z"/>
+  <path fill="#172b4d" d="M180 110c10-32 34-53 64-55l-8 22-48 34Z"/>
+  <rect x="193" y="119" width="28" height="18" rx="7" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <rect x="239" y="119" width="28" height="18" rx="7" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <path d="M221 127h18" stroke="#1e293b" stroke-width="3"/>
+  <path d="M226 145c4 5 8 8 13 8" fill="none" stroke="#7c3f2a" stroke-linecap="round" stroke-width="3"/>
+  <path fill="#3f241d" d="M210 153c13 14 35 15 49 1l-4 20c-13 12-29 13-43 1Z"/>
+
+  <path fill="#b96f4e" d="M188 232c-22 19-41 45-57 76l19 13c26-21 45-44 67-61Z"/>
+  <circle cx="141" cy="318" r="14" fill="#b96f4e"/>
+  <path fill="#b96f4e" d="M284 229c27 20 48 48 65 80l-19 14c-26-23-47-45-73-62Z"/>
+  <circle cx="340" cy="316" r="14" fill="#b96f4e"/>
+
+  <path fill="#64748b" d="M289 250h171l30 89H258Z"/>
+  <path fill="#334155" d="M306 258h140l18 63H289Z"/>
+  <path fill="#94a3b8" d="M341 274h78l8 28h-94Z"/>
+  <circle cx="384" cy="287" r="6" fill="#dbeafe"/>
+  <path fill="#e2e8f0" d="M242 339h273l-16 14H226Z"/>
+
+  <ellipse cx="176" cy="333" rx="19" ry="6" fill="#cbd5e1"/>
+  <path fill="#fff" d="M161 309h27v21h-27z"/><path fill="none" stroke="#94a3b8" stroke-width="3" d="M188 313c12 0 12 13 0 13"/>
+  <path fill="#8b5e3c" d="M163 310c7-5 18-5 24 0v4h-24Z"/>
+
+  <path fill="#fff" d="M339 35h157c16 0 29 13 29 29v47c0 17-13 29-29 29h-73l-23 24v-24h-61c-16 0-29-12-29-29V64c0-16 13-29 29-29Z"/>
+  <path fill="#dbeafe" d="m366 164 21-24 20 19-25 26Z"/>
+  <text x="366" y="75" fill="#1e3a8a" font-family="Arial, sans-serif" font-size="19" font-weight="700">Questions?</text>
+  <text x="366" y="101" fill="#2563eb" font-family="Arial, sans-serif" font-size="17" font-weight="700">We&apos;re here to help!</text>
+</svg>

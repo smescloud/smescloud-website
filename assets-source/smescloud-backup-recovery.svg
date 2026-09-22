@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="1260" viewBox="0 0 1600 1260" fill="none" role="img" aria-labelledby="backup-title backup-desc">
+  <title id="backup-title">SMEsCloud backup and recovery flow</title>
+  <desc id="backup-desc">Application data is captured by a scheduled volume backup and stored in off-site object storage. During recovery, the backup is restored to a new volume and the application is validated before use.</desc>
+
+  <defs>
+    <linearGradient id="object-storage-gradient" x1="280" y1="540" x2="1320" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102A52"/>
+      <stop offset="1" stop-color="#193F67"/>
+    </linearGradient>
+    <linearGradient id="backup-card-gradient" x1="350" y1="300" x2="1250" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F8FF"/>
+      <stop offset="1" stop-color="#F8F6FF"/>
+    </linearGradient>
+    <linearGradient id="restore-card-gradient" x1="350" y1="810" x2="1250" y2="960" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2FBFA"/>
+      <stop offset="1" stop-color="#F5FAFF"/>
+    </linearGradient>
+    <linearGradient id="validation-card-gradient" x1="350" y1="1050" x2="1250" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0FBF7"/>
+      <stop offset="1" stop-color="#F7FCFA"/>
+    </linearGradient>
+    <marker id="backup-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L11 6L1 11Z" fill="#6482B8"/>
+    </marker>
+    <marker id="recovery-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L11 6L1 11Z" fill="#42A293"/>
+    </marker>
+
+    <symbol id="icon-app-data" viewBox="0 0 64 64">
+      <rect x="5" y="7" width="42" height="35" rx="6"/>
+      <path d="M5 18H47M14 13H14.2M21 13H21.2M13 27H27M13 33H34"/>
+      <ellipse cx="45" cy="39" rx="14" ry="6"/>
+      <path d="M31 39V51C31 54.3 37.3 57 45 57C52.7 57 59 54.3 59 51V39M31 45C31 48.3 37.3 51 45 51C52.7 51 59 48.3 59 45"/>
+    </symbol>
+    <symbol id="icon-scheduled-backup" viewBox="0 0 64 64">
+      <ellipse cx="25" cy="14" rx="17" ry="7"/>
+      <path d="M8 14V30C8 33.8 15.6 37 25 37C34.4 37 42 33.8 42 30V14M8 30V44C8 47.8 15.6 51 25 51C29 51 32.8 50.4 36 49"/>
+      <circle cx="47" cy="43" r="13"/>
+      <path d="M47 35V43L53 47M42 6V14M36 10H48"/>
+    </symbol>
+    <symbol id="icon-object-storage" viewBox="0 0 64 64">
+      <path d="M14 40H49C56 40 60 35.6 60 29.5C60 23.8 55.7 19.7 50.2 19.2C48.8 11.7 42.8 7 35 7C26.9 7 20.7 12.7 19.8 20.5C13.4 21.2 8 25.5 8 31C8 36.3 12.1 40 14 40Z"/>
+      <ellipse cx="34" cy="44" rx="17" ry="6"/>
+      <path d="M17 44V53C17 56.3 24.6 59 34 59C43.4 59 51 56.3 51 53V44M17 49C17 52.3 24.6 55 34 55C43.4 55 51 52.3 51 49"/>
+    </symbol>
+    <symbol id="icon-restore-volume" viewBox="0 0 64 64">
+      <ellipse cx="39" cy="15" rx="17" ry="7"/>
+      <path d="M22 15V30C22 33.8 29.6 37 39 37C48.4 37 56 33.8 56 30V15M22 30V47C22 50.8 29.6 54 39 54C48.4 54 56 50.8 56 47V30"/>
+      <path d="M8 44C8 32.4 14.8 24 25 21M8 44L6 34M8 44L17 39"/>
+    </symbol>
+    <symbol id="icon-validation" viewBox="0 0 64 64">
+      <rect x="7" y="9" width="50" height="46" rx="7"/>
+      <path d="M7 21H57M17 15H17.2M24 15H24.2M18 38L27 47L46 28"/>
+    </symbol>
+    <symbol id="icon-backup-phase" viewBox="0 0 64 64">
+      <path d="M16 42H48C55.2 42 60 37.5 60 31C60 24.8 55.3 20.4 49.4 20C47.8 11.9 41.3 7 33 7C24.3 7 17.6 13.1 16.6 21.7C9.9 22.5 5 26.9 5 32.7C5 38.3 9.4 42 16 42Z"/>
+      <path d="M32 29V56M22 46L32 56L42 46"/>
+    </symbol>
+    <symbol id="icon-recovery-phase" viewBox="0 0 64 64">
+      <path d="M17 18C21.2 12.4 26.9 9 34 9C46.7 9 57 19.3 57 32C57 44.7 46.7 55 34 55C22.4 55 12.8 46.4 11.2 35"/>
+      <path d="M9 17L17 18L18 10M34 20V32L43 38"/>
+    </symbol>
+  </defs>
+
+  <!-- Backup phase bracket -->
+  <path d="M320 95H295V720H320" stroke="#9BB0D2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="70" y="342" width="200" height="72" rx="36" fill="#EAF1FF" stroke="#CCD9F1" stroke-width="2"/>
+  <g color="#3568DF" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-backup-phase" x="92" y="356" width="44" height="44"/>
+  </g>
+  <text x="157" y="389" fill="#244D9A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="650" letter-spacing="1.2">BACKUP</text>
+  <path d="M270 378H295" stroke="#9BB0D2" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Recovery phase bracket -->
+  <path d="M1280 720H1305V1200H1280" stroke="#7CB6AC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1330" y="890" width="200" height="72" rx="36" fill="#E7F8F4" stroke="#C4E5DE" stroke-width="2"/>
+  <g color="#149A89" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-recovery-phase" x="1352" y="904" width="44" height="44"/>
+  </g>
+  <text x="1415" y="937" fill="#276D63" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="650" letter-spacing="1">RECOVERY</text>
+  <path d="M1305 926H1330" stroke="#7CB6AC" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Application data -->
+  <rect x="350" y="60" width="900" height="150" rx="34" fill="#FFFFFF" stroke="#D9E4F2" stroke-width="2.5"/>
+  <circle cx="455" cy="135" r="46" fill="#EAF1FF"/>
+  <g color="#3568DF" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-app-data" x="422" y="102" width="66" height="66"/>
+  </g>
+  <text x="535" y="148" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="39" font-weight="650">Application Data</text>
+
+  <path d="M800 210V289" fill="none" stroke="#6482B8" stroke-width="4" stroke-linecap="round" marker-end="url(#backup-arrow)"/>
+
+  <!-- Scheduled backup -->
+  <rect x="350" y="300" width="900" height="150" rx="34" fill="url(#backup-card-gradient)" stroke="#CBD9F1" stroke-width="2.5"/>
+  <circle cx="455" cy="375" r="46" fill="#EDEBFF"/>
+  <g color="#6550D9" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-scheduled-backup" x="422" y="342" width="66" height="66"/>
+  </g>
+  <text x="535" y="388" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="39" font-weight="650">Scheduled Volume Backup</text>
+
+  <path d="M800 450V529" fill="none" stroke="#6482B8" stroke-width="4" stroke-linecap="round" marker-end="url(#backup-arrow)"/>
+
+  <!-- Off-site storage is the durable handoff between backup and recovery -->
+  <rect x="280" y="540" width="1040" height="180" rx="42" fill="url(#object-storage-gradient)"/>
+  <circle cx="430" cy="630" r="59" fill="#FFFFFF" fill-opacity="0.13"/>
+  <g color="#8EC5FF" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-object-storage" x="389" y="589" width="82" height="82"/>
+  </g>
+  <text x="530" y="646" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="43" font-weight="650">Off-site Object Storage</text>
+  <rect x="1080" y="595" width="180" height="70" rx="35" fill="#FFFFFF" fill-opacity="0.12"/>
+  <text x="1170" y="639" text-anchor="middle" fill="#FFFFFF" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="1.5">OFF-SITE</text>
+
+  <path d="M800 720V799" fill="none" stroke="#42A293" stroke-width="4" stroke-linecap="round" marker-end="url(#recovery-arrow)"/>
+
+  <!-- Restore without overwriting the original -->
+  <rect x="350" y="810" width="900" height="150" rx="34" fill="url(#restore-card-gradient)" stroke="#C3E1DC" stroke-width="2.5"/>
+  <circle cx="455" cy="885" r="46" fill="#E7F8F4"/>
+  <g color="#149A89" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-restore-volume" x="422" y="852" width="66" height="66"/>
+  </g>
+  <text x="535" y="898" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="39" font-weight="650">Restore to New Volume</text>
+
+  <path d="M800 960V1039" fill="none" stroke="#42A293" stroke-width="4" stroke-linecap="round" marker-end="url(#recovery-arrow)"/>
+
+  <!-- Validation completes the recovery -->
+  <rect x="350" y="1050" width="900" height="150" rx="34" fill="url(#validation-card-gradient)" stroke="#C2E2D8" stroke-width="2.5"/>
+  <circle cx="455" cy="1125" r="46" fill="#DFF6ED"/>
+  <g color="#15866F" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+    <use xlink:href="#icon-validation" x="422" y="1092" width="66" height="66"/>
+  </g>
+  <text x="535" y="1138" fill="#14284A" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="39" font-weight="650">Application Validation</text>
+</svg>

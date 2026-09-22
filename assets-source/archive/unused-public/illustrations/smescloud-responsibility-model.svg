@@ -1,0 +1,321 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+  <title id="title">SMEsCloud responsibility model</title>
+  <desc id="desc">Three-column responsibility model showing what the customer manages, what is shared, and what SMEsCloud manages.</desc>
+
+  <defs>
+    <linearGradient id="customerHeader" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1464F4"/>
+      <stop offset="100%" stop-color="#0B4FC7"/>
+    </linearGradient>
+    <linearGradient id="sharedHeader" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="cloudHeader" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F9F8C"/>
+      <stop offset="100%" stop-color="#087568"/>
+    </linearGradient>
+    <linearGradient id="bottomBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EEF6FF"/>
+      <stop offset="50%" stop-color="#F6F0FF"/>
+      <stop offset="100%" stop-color="#EAFBF7"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+
+    <style>
+      .font { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .title { font-size: 34px; font-weight: 800; fill: #0F172A; letter-spacing: -0.6px; }
+      .subtitle { font-size: 17px; font-weight: 500; fill: #64748B; }
+      .header-title { font-size: 29px; font-weight: 800; fill: #FFFFFF; }
+      .header-sub { font-size: 15px; font-weight: 600; fill: #DBEAFE; }
+      .row-text { font-size: 17px; font-weight: 700; fill: #16213A; }
+      .row-sub { font-size: 13px; font-weight: 500; fill: #64748B; }
+      .foot-title { font-size: 26px; font-weight: 800; fill: #0F172A; }
+      .foot-sub { font-size: 15px; font-weight: 600; fill: #475569; }
+      .chip { font-size: 14px; font-weight: 800; fill: #FFFFFF; }
+      .icon-stroke { fill: none; stroke: #FFFFFF; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+      .icon-fill { fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <!-- Top heading -->
+  <g class="font">
+    <text x="80" y="72" class="title">Clear responsibility, without operational gaps</text>
+    <text x="80" y="106" class="subtitle">Your application stays yours. Shared changes are coordinated. SMEsCloud operates the platform underneath.</text>
+  </g>
+
+  <!-- CUSTOMER CARD -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="150" width="440" height="760" rx="30" fill="#FFFFFF" stroke="#DCE9FF" stroke-width="2"/>
+    <rect x="70" y="150" width="440" height="118" rx="30" fill="url(#customerHeader)"/>
+    <rect x="70" y="238" width="440" height="30" fill="url(#customerHeader)"/>
+  </g>
+
+  <g class="font">
+    <!-- Header icon -->
+    <circle cx="122" cy="208" r="28" fill="#FFFFFF" fill-opacity="0.16"/>
+    <circle cx="122" cy="197" r="9" fill="#FFFFFF"/>
+    <path d="M102 225c2-12 10-19 20-19s18 7 20 19" fill="#FFFFFF"/>
+    <text x="164" y="202" class="header-title">Customer manages</text>
+    <text x="164" y="229" class="header-sub">Owns the application</text>
+  </g>
+
+  <!-- CUSTOMER ROWS -->
+  <!-- row 1 -->
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="292" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="328" r="22" fill="#1464F4"/>
+    <path class="icon-stroke" d="M124 320l-7 8 7 8M136 320l7 8-7 8M133 316l-6 24"/>
+    <text x="168" y="322" class="row-text">Application code</text>
+    <text x="168" y="345" class="row-sub">Features, services and application logic</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="376" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="412" r="22" fill="#1464F4"/>
+    <path class="icon-stroke" d="M123 399h14M126 399v8l-7 13a5 5 0 0 0 4 7h14a5 5 0 0 0 4-7l-7-13v-8M124 417h12"/>
+    <text x="168" y="406" class="row-text">Application testing</text>
+    <text x="168" y="429" class="row-sub">Functional, regression and acceptance testing</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="460" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="496" r="22" fill="#1464F4"/>
+    <circle cx="130" cy="486" r="4" class="icon-fill"/>
+    <circle cx="119" cy="505" r="4" class="icon-fill"/>
+    <circle cx="141" cy="505" r="4" class="icon-fill"/>
+    <path class="icon-stroke" d="M130 490v7M130 497l-11 4M130 497l11 4"/>
+    <text x="168" y="490" class="row-text">Business logic</text>
+    <text x="168" y="513" class="row-sub">Rules, workflows and domain behavior</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="544" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="580" r="22" fill="#1464F4"/>
+    <path class="icon-stroke" d="M120 574l10-6 10 6v12l-10 6-10-6zM120 574l10 6 10-6M130 580v12"/>
+    <text x="168" y="574" class="row-text">Dependencies</text>
+    <text x="168" y="597" class="row-sub">Libraries, packages and application components</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="628" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="664" r="22" fill="#1464F4"/>
+    <path class="icon-stroke" d="M130 649l11 5v8c0 8-5 13-11 17-6-4-11-9-11-17v-8zM125 663l4 4 7-8"/>
+    <text x="168" y="657" class="row-text">Functional/application security</text>
+    <text x="168" y="680" class="row-sub">Authentication, authorization and secure app design</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="712" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="748" r="22" fill="#1464F4"/>
+    <ellipse cx="130" cy="739" rx="12" ry="5" class="icon-stroke"/>
+    <path class="icon-stroke" d="M118 739v9c0 3 5 5 12 5s12-2 12-5v-9M118 748v9c0 3 5 5 12 5s12-2 12-5v-9"/>
+    <text x="168" y="742" class="row-text">Database schema and migrations</text>
+    <text x="168" y="765" class="row-sub">Schema design, migration scripts and data changes</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="94" y="796" width="392" height="72" rx="18" fill="#F8FBFF" stroke="#DDE9FA"/>
+    <circle cx="130" cy="832" r="22" fill="#1464F4"/>
+    <rect x="120" y="818" width="20" height="25" rx="3" class="icon-stroke"/>
+    <path class="icon-stroke" d="M124 824h12M124 830h8M134 843l4 4"/>
+    <circle cx="134" cy="840" r="4" class="icon-stroke"/>
+    <text x="168" y="826" class="row-text">Application licensing</text>
+    <text x="168" y="849" class="row-sub">Licenses, subscriptions and usage rights</text>
+  </g>
+
+  <!-- SHARED CARD -->
+  <g filter="url(#shadow)">
+    <rect x="580" y="150" width="440" height="760" rx="30" fill="#FFFFFF" stroke="#E9DFFF" stroke-width="2"/>
+    <rect x="580" y="150" width="440" height="118" rx="30" fill="url(#sharedHeader)"/>
+    <rect x="580" y="238" width="440" height="30" fill="url(#sharedHeader)"/>
+  </g>
+
+  <g class="font">
+    <circle cx="632" cy="208" r="28" fill="#FFFFFF" fill-opacity="0.16"/>
+    <!-- handshake -->
+    <path class="icon-stroke" d="M614 204l8-8 8 6 7-5 13 11-5 5-4-2-5 5-4-2-5 5-13-11z"/>
+    <path class="icon-stroke" d="M621 196l-5-4-7 8 5 4M649 197l5-5 7 8-5 5"/>
+    <text x="674" y="202" class="header-title">Shared</text>
+    <text x="674" y="229" class="header-sub">Changes coordinated together</text>
+  </g>
+
+  <!-- SHARED ROWS -->
+  <g class="font" filter="url(#softShadow)">
+    <rect x="604" y="306" width="392" height="78" rx="18" fill="#FBF9FF" stroke="#E9E0FA"/>
+    <circle cx="640" cy="345" r="22" fill="#7C3AED"/>
+    <circle cx="640" cy="334" r="4" class="icon-fill"/>
+    <circle cx="629" cy="352" r="4" class="icon-fill"/>
+    <circle cx="651" cy="352" r="4" class="icon-fill"/>
+    <path class="icon-stroke" d="M640 338v7M640 345l-11 3M640 345l11 3"/>
+    <text x="678" y="339" class="row-text">Deployment pipeline</text>
+    <text x="678" y="362" class="row-sub">Release flow, rollout method and validation</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="604" y="398" width="392" height="78" rx="18" fill="#FBF9FF" stroke="#E9E0FA"/>
+    <circle cx="640" cy="437" r="22" fill="#7C3AED"/>
+    <path class="icon-stroke" d="M628 449l24-24M628 431v18h18M652 443v-18h-18"/>
+    <text x="678" y="431" class="row-text">Capacity changes</text>
+    <text x="678" y="454" class="row-sub">Scaling decisions based on workload demand</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="604" y="490" width="392" height="78" rx="18" fill="#FBF9FF" stroke="#E9E0FA"/>
+    <circle cx="640" cy="529" r="22" fill="#7C3AED"/>
+    <path class="icon-stroke" d="M628 530a12 12 0 0 1 20-9M652 528a12 12 0 0 1-20 9M647 516l1 7-7-1M633 542l-1-7 7 1"/>
+    <text x="678" y="523" class="row-text">Application upgrades</text>
+    <text x="678" y="546" class="row-sub">Version changes with planned coordination</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="604" y="582" width="392" height="78" rx="18" fill="#FBF9FF" stroke="#E9E0FA"/>
+    <circle cx="640" cy="621" r="22" fill="#7C3AED"/>
+    <ellipse cx="637" cy="612" rx="11" ry="5" class="icon-stroke"/>
+    <path class="icon-stroke" d="M626 612v10c0 3 5 5 11 5 4 0 7-1 9-2M646 620l7 7M653 620v7h-7"/>
+    <text x="678" y="615" class="row-text">Database changes</text>
+    <text x="678" y="638" class="row-sub">Change timing, backups and rollout sequencing</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="604" y="674" width="392" height="78" rx="18" fill="#FBF9FF" stroke="#E9E0FA"/>
+    <circle cx="640" cy="713" r="22" fill="#7C3AED"/>
+    <path class="icon-stroke" d="M628 711a12 12 0 1 1 4 10M627 719v-9h9M636 712l4 4 7-8"/>
+    <text x="678" y="707" class="row-text">Recovery testing</text>
+    <text x="678" y="730" class="row-sub">Restore exercises and application validation</text>
+  </g>
+
+  <g class="font" filter="url(#softShadow)">
+    <rect x="604" y="766" width="392" height="78" rx="18" fill="#FBF9FF" stroke="#E9E0FA"/>
+    <circle cx="640" cy="805" r="22" fill="#7C3AED"/>
+    <path class="icon-stroke" d="M626 814a14 14 0 0 1 28 0M640 814l8-8M630 814h0M650 814h0"/>
+    <text x="678" y="799" class="row-text">Performance troubleshooting</text>
+    <text x="678" y="822" class="row-sub">Application and platform signals reviewed together</text>
+  </g>
+
+  <!-- SMESCLOUD CARD -->
+  <g filter="url(#shadow)">
+    <rect x="1090" y="150" width="440" height="760" rx="30" fill="#FFFFFF" stroke="#D6F1EB" stroke-width="2"/>
+    <rect x="1090" y="150" width="440" height="118" rx="30" fill="url(#cloudHeader)"/>
+    <rect x="1090" y="238" width="440" height="30" fill="url(#cloudHeader)"/>
+  </g>
+
+  <g class="font">
+    <circle cx="1142" cy="208" r="28" fill="#FFFFFF" fill-opacity="0.16"/>
+    <path class="icon-stroke" d="M1127 218h31a10 10 0 0 0 0-20 15 15 0 0 0-29-4 12 12 0 0 0-2 24z"/>
+    <circle cx="1145" cy="206" r="5" class="icon-stroke"/>
+    <path class="icon-stroke" d="M1145 196v4M1145 212v4M1135 206h4M1151 206h4M1138 199l3 3M1149 210l3 3M1152 199l-3 3M1141 210l-3 3"/>
+    <text x="1184" y="202" class="header-title">SMEsCloud manages</text>
+    <text x="1184" y="229" class="header-sub">Operates the platform</text>
+  </g>
+
+  <!-- SMESCLOUD ROWS -->
+  <g class="font">
+    <rect x="1114" y="284" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="315" r="19" fill="#0F9F8C"/>
+    <path class="icon-stroke" d="M1135 306l11-6 11 6v18l-11 6-11-6zM1135 306l11 6 11-6M1146 312v18"/>
+    <text x="1178" y="321" class="row-text">Containerization platform</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="355" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="386" r="19" fill="#0F9F8C"/>
+    <rect x="1135" y="376" width="22" height="7" rx="2" class="icon-stroke"/>
+    <rect x="1135" y="389" width="22" height="7" rx="2" class="icon-stroke"/>
+    <circle cx="1152" cy="379.5" r="1.5" class="icon-fill"/>
+    <circle cx="1152" cy="392.5" r="1.5" class="icon-fill"/>
+    <text x="1178" y="392" class="row-text">Runtime infrastructure</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="426" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="457" r="19" fill="#0F9F8C"/>
+    <circle cx="1138" cy="457" r="4" class="icon-stroke"/>
+    <circle cx="1154" cy="450" r="4" class="icon-stroke"/>
+    <circle cx="1154" cy="464" r="4" class="icon-stroke"/>
+    <path class="icon-stroke" d="M1142 456l8-5M1142 458l8 5"/>
+    <text x="1178" y="463" class="row-text">Networking and TLS</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="497" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="528" r="19" fill="#0F9F8C"/>
+    <rect x="1135" y="519" width="9" height="9" rx="1" class="icon-stroke"/>
+    <rect x="1148" y="519" width="9" height="9" rx="1" class="icon-stroke"/>
+    <rect x="1135" y="532" width="9" height="9" rx="1" class="icon-stroke"/>
+    <rect x="1148" y="532" width="9" height="9" rx="1" class="icon-stroke"/>
+    <text x="1178" y="534" class="row-text">Resource allocation</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="568" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="599" r="19" fill="#0F9F8C"/>
+    <path class="icon-stroke" d="M1135 606l6-6 5 3 8-10M1136 591v17h20"/>
+    <text x="1178" y="605" class="row-text">Platform monitoring</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="639" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="670" r="19" fill="#0F9F8C"/>
+    <ellipse cx="1142" cy="662" rx="9" ry="4" class="icon-stroke"/>
+    <path class="icon-stroke" d="M1133 662v8c0 2 4 4 9 4 3 0 6-1 7-2M1151 668l7 7M1158 668l-7 7"/>
+    <text x="1178" y="676" class="row-text">Storage integration</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="710" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="741" r="19" fill="#0F9F8C"/>
+    <path class="icon-stroke" d="M1146 728l13 22h-26zM1146 736v7M1146 747h0"/>
+    <text x="1178" y="747" class="row-text">Infrastructure incidents</text>
+  </g>
+
+  <g class="font">
+    <rect x="1114" y="781" width="392" height="62" rx="17" fill="#F6FCFA" stroke="#DCEFEA"/>
+    <circle cx="1146" cy="812" r="19" fill="#0F9F8C"/>
+    <circle cx="1146" cy="802" r="3" class="icon-fill"/>
+    <circle cx="1136" cy="821" r="3" class="icon-fill"/>
+    <circle cx="1156" cy="821" r="3" class="icon-fill"/>
+    <path class="icon-stroke" d="M1146 805v7M1146 812h-10v6M1146 812h10v6"/>
+    <text x="1178" y="818" class="row-text">Agreed deployment workflow</text>
+  </g>
+
+  <!-- Connectors between responsibility columns -->
+  <g opacity="0.95">
+    <path d="M510 510h70" stroke="#C7D7F8" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="545" cy="510" r="7" fill="#1464F4"/>
+    <path d="M1020 510h70" stroke="#D7C7F5" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1055" cy="510" r="7" fill="#7C3AED"/>
+  </g>
+
+  <!-- Bottom responsibility band -->
+  <g filter="url(#softShadow)">
+    <rect x="70" y="950" width="1460" height="120" rx="28" fill="url(#bottomBand)" stroke="#E2E8F0"/>
+  </g>
+
+  <g class="font">
+    <text x="110" y="994" class="foot-title">A clean handoff between application ownership and platform operations</text>
+    <text x="110" y="1026" class="foot-sub">Clear ownership for day-to-day work, with shared coordination where application and infrastructure changes meet.</text>
+
+    <!-- Chips -->
+    <rect x="1120" y="980" width="115" height="40" rx="20" fill="#1464F4"/>
+    <text x="1177" y="1006" text-anchor="middle" class="chip">Customer</text>
+
+    <path d="M1238 1000h45" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="1260" cy="1000" r="4" fill="#94A3B8"/>
+
+    <rect x="1283" y="980" width="100" height="40" rx="20" fill="#7C3AED"/>
+    <text x="1333" y="1006" text-anchor="middle" class="chip">Shared</text>
+
+    <path d="M1386 1000h42" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="1407" cy="1000" r="4" fill="#94A3B8"/>
+
+    <rect x="1428" y="980" width="82" height="40" rx="20" fill="#0F9F8C"/>
+    <text x="1469" y="1006" text-anchor="middle" class="chip">SMEsCloud</text>
+  </g>
+</svg>

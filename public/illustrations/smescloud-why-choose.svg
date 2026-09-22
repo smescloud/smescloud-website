@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="20 16 1180 336" role="img" aria-labelledby="title desc">
+  <title id="title">SMEsCloud benefits cards</title>
+  <desc id="desc">Five interactive cards explaining predictable plans, one accountable operating layer, suitability for smaller teams, clear service boundaries, and practical human support.</desc>
+
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#111827" flood-opacity="0.06"/>
+    </filter>
+    <filter id="hoverShadowStrong" x="-35%" y="-35%" width="170%" height="220%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#475569" flood-opacity="0.24"/>
+    </filter>
+
+    <style>
+      .card-title { font: 650 17px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill:#111827; }
+      .body { font: 400 13px Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill:#596275; }
+      .card {
+        fill:#FFFFFF;
+        stroke:#DFE4EC;
+        stroke-width:1.2;
+        filter:url(#shadow);
+        transition: all .34s cubic-bezier(.2,.8,.2,1);
+      }
+      .card-glow {
+        opacity:0;
+        transition: opacity .34s ease, transform .34s cubic-bezier(.2,.8,.2,1);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .hover-bar {
+        opacity:0;
+        transform: scaleX(.25);
+        transform-box: fill-box;
+        transform-origin: center;
+        transition: opacity .34s ease, transform .34s cubic-bezier(.2,.8,.2,1);
+      }
+      .tile {
+        cursor:pointer;
+      }
+      .tile-wrap {
+        transition: transform .34s cubic-bezier(.2,.8,.2,1);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .tile:hover .tile-wrap {
+        transform: translateY(-10px) scale(1.02);
+      }
+      .tile:hover .card {
+        stroke-width:2.5;
+        filter:url(#hoverShadowStrong);
+      }
+      .tile:hover .card-glow {
+        opacity:0.95;
+        transform: scale(1.025);
+      }
+      .tile:hover .hover-bar {
+        opacity:1;
+        transform: scaleX(1);
+      }
+
+      .tile1:hover .card { stroke:#7B2CFF; fill:#FCFAFF; }
+      .tile2:hover .card { stroke:#26B98D; fill:#F5FFFB; }
+      .tile3:hover .card { stroke:#FF624A; fill:#FFF9F7; }
+      .tile4:hover .card { stroke:#1C82C7; fill:#F8FBFF; }
+      .tile5:hover .card { stroke:#5C54D9; fill:#FAF9FF; }
+
+      .tile:hover .card-title { fill:#0F172A; }
+      .tile:hover .body { fill:#334155; }
+
+      .icon-stroke {
+        fill:none;
+        stroke-linecap:round;
+        stroke-linejoin:round;
+        stroke-width:2.2;
+      }
+      .icon-badge {
+        transition: transform .34s cubic-bezier(.2,.8,.2,1), filter .34s ease;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .tile:hover .icon-badge {
+        transform: scale(1.14);
+      }
+
+      .icon-float {
+        animation: iconFloat 3.4s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .icon-pulse {
+        animation: iconPulse 2.7s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .icon-bob {
+        animation: iconBob 3.1s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .icon-sway {
+        animation: iconSway 3.6s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .icon-nod {
+        animation: iconNod 3s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      @keyframes iconFloat {
+        0%,100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes iconPulse {
+        0%,100% { transform: scale(1); }
+        50% { transform: scale(1.06); }
+      }
+      @keyframes iconBob {
+        0%,100% { transform: translateY(0px) rotate(0deg); }
+        35% { transform: translateY(-3px) rotate(-2deg); }
+        70% { transform: translateY(-1px) rotate(2deg); }
+      }
+      @keyframes iconSway {
+        0%,100% { transform: rotate(0deg); }
+        25% { transform: rotate(-2.2deg); }
+        75% { transform: rotate(2.2deg); }
+      }
+      @keyframes iconNod {
+        0%,100% { transform: translateY(0px); }
+        30% { transform: translateY(-2px); }
+        60% { transform: translateY(2px); }
+      }
+    </style>
+
+    <linearGradient id="glow1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F1E8FF"/>
+      <stop offset="100%" stop-color="#FFF3D9"/>
+    </linearGradient>
+    <linearGradient id="glow2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DDF9EF"/>
+      <stop offset="100%" stop-color="#F2FFF9"/>
+    </linearGradient>
+    <linearGradient id="glow3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE6E0"/>
+      <stop offset="100%" stop-color="#FFF6F3"/>
+    </linearGradient>
+    <linearGradient id="glow4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E0F0FF"/>
+      <stop offset="100%" stop-color="#F5FAFF"/>
+    </linearGradient>
+    <linearGradient id="glow5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECEAFF"/>
+      <stop offset="100%" stop-color="#F8F7FF"/>
+    </linearGradient>
+  </defs>
+
+  <g class="tile tile1">
+    <g class="tile-wrap">
+      <rect class="card-glow" x="38" y="16" width="220" height="320" rx="22" fill="url(#glow1)"/>
+      <rect class="card" x="46" y="24" width="204" height="304" rx="17"/>
+      <rect class="hover-bar" x="94" y="38" width="108" height="5" rx="2.5" fill="#7B2CFF"/>
+      <g class="icon-badge icon-float" transform="translate(0 0)">
+        <circle cx="148" cy="92" r="27" fill="#F5F0FF" stroke="#7B2CFF" stroke-width="1.8"/>
+        <g transform="translate(133 76)">
+          <path d="M5 2h17l7 7v22H5z" class="icon-stroke" stroke="#7B2CFF"/>
+          <path d="M22 2v8h7" class="icon-stroke" stroke="#7B2CFF"/>
+          <path d="M10 17h12M10 22h8" class="icon-stroke" stroke="#7B2CFF"/>
+          <circle cx="23.5" cy="25.5" r="6.5" fill="#FFB336"/>
+          <path d="M20.8 25.4l1.8 1.9 3.7-4.2" class="icon-stroke" stroke="#fff" stroke-width="1.8"/>
+        </g>
+      </g>
+      <text x="148" y="154" text-anchor="middle" class="card-title">
+        <tspan x="148">Predictable</tspan>
+        <tspan x="148" dy="18">plans</tspan>
+      </text>
+      <text x="148" y="208" text-anchor="middle" class="body">
+        <tspan x="148">Defined infrastructure</tspan>
+        <tspan x="148" dy="14">capacity and service scope</tspan>
+        <tspan x="148" dy="14">are combined into a clear</tspan>
+        <tspan x="148" dy="14">monthly plan.</tspan>
+      </text>
+    </g>
+  </g>
+
+  <g class="tile tile2">
+    <g class="tile-wrap">
+      <rect class="card-glow" x="272" y="16" width="220" height="320" rx="22" fill="url(#glow2)"/>
+      <rect class="card" x="280" y="24" width="204" height="304" rx="17"/>
+      <rect class="hover-bar" x="328" y="38" width="108" height="5" rx="2.5" fill="#26B98D"/>
+      <g class="icon-badge icon-pulse" transform="translate(0 0)">
+        <circle cx="382" cy="92" r="27" fill="#ECFBF6" stroke="#60D8B2" stroke-width="1.6"/>
+        <g transform="translate(364 76)">
+          <path d="M19 2 34 10 19 18 4 10z" fill="none" stroke="#26B98D" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M4 16 19 24 34 16" class="icon-stroke" stroke="#26B98D"/>
+          <path d="M4 22 19 30 34 22" class="icon-stroke" stroke="#26B98D"/>
+          <circle cx="19" cy="10" r="3.6" fill="#26B98D"/>
+        </g>
+      </g>
+      <text x="382" y="154" text-anchor="middle" class="card-title">
+        <tspan x="382">One accountable</tspan>
+        <tspan x="382" dy="18">operating layer</tspan>
+      </text>
+      <text x="382" y="208" text-anchor="middle" class="body">
+        <tspan x="382">SMEsCloud handles</tspan>
+        <tspan x="382" dy="14">deployment infrastructure,</tspan>
+        <tspan x="382" dy="14">HTTPS, monitoring, storage</tspan>
+        <tspan x="382" dy="14">integration and platform</tspan>
+        <tspan x="382" dy="14">operations.</tspan>
+      </text>
+    </g>
+  </g>
+
+  <g class="tile tile3">
+    <g class="tile-wrap">
+      <rect class="card-glow" x="506" y="16" width="220" height="320" rx="22" fill="url(#glow3)"/>
+      <rect class="card" x="514" y="24" width="204" height="304" rx="17"/>
+      <rect class="hover-bar" x="562" y="38" width="108" height="5" rx="2.5" fill="#FF624A"/>
+      <g class="icon-badge icon-bob" transform="translate(0 0)">
+        <circle cx="616" cy="92" r="27" fill="#FFF1EE" stroke="#FF624A" stroke-width="1.6"/>
+        <g transform="translate(595 75)">
+          <circle cx="13" cy="11" r="5" fill="none" stroke="#FF624A" stroke-width="2.2"/>
+          <circle cx="29" cy="13" r="4" fill="none" stroke="#FF624A" stroke-width="2.2"/>
+          <path d="M4 31c1.1-7 5.4-10.5 9-10.5S20.9 24 22 31" class="icon-stroke" stroke="#FF624A"/>
+          <path d="M22.5 30c.8-5.3 3.5-8 6.5-8 2.8 0 5.4 2.3 6 7" class="icon-stroke" stroke="#FF624A"/>
+          <path d="M9 34h24" class="icon-stroke" stroke="#FF624A"/>
+        </g>
+      </g>
+      <text x="616" y="154" text-anchor="middle" class="card-title">
+        <tspan x="616">Built for</tspan>
+        <tspan x="616" dy="18">smaller teams</tspan>
+      </text>
+      <text x="616" y="208" text-anchor="middle" class="body">
+        <tspan x="616">Designed for businesses,</tspan>
+        <tspan x="616" dy="14">agencies and developers</tspan>
+        <tspan x="616" dy="14">that need production</tspan>
+        <tspan x="616" dy="14">discipline without building</tspan>
+        <tspan x="616" dy="14">an internal cloud</tspan>
+        <tspan x="616" dy="14">operations team.</tspan>
+      </text>
+    </g>
+  </g>
+
+  <g class="tile tile4">
+    <g class="tile-wrap">
+      <rect class="card-glow" x="740" y="16" width="220" height="320" rx="22" fill="url(#glow4)"/>
+      <rect class="card" x="748" y="24" width="204" height="304" rx="17"/>
+      <rect class="hover-bar" x="796" y="38" width="108" height="5" rx="2.5" fill="#1C82C7"/>
+      <g class="icon-badge icon-sway" transform="translate(0 0)">
+        <circle cx="850" cy="92" r="27" fill="#EEF7FF" stroke="#1C82C7" stroke-width="1.6"/>
+        <g transform="translate(832 76)">
+          <rect x="3" y="4" width="32" height="30" rx="5" fill="none" stroke="#1C82C7" stroke-width="2.2"/>
+          <path d="M19 4v30" class="icon-stroke" stroke="#1C82C7"/>
+          <path d="m8.5 13 2.2 2.4 4.2-4.8M8.5 24l2.2 2.4 4.2-4.8" class="icon-stroke" stroke="#1C82C7" stroke-width="1.9"/>
+          <path d="M24 14h6M24 25h6" class="icon-stroke" stroke="#1C82C7" stroke-width="1.9"/>
+        </g>
+      </g>
+      <text x="850" y="154" text-anchor="middle" class="card-title">
+        <tspan x="850">Clear service</tspan>
+        <tspan x="850" dy="18">boundaries</tspan>
+      </text>
+      <text x="850" y="208" text-anchor="middle" class="body">
+        <tspan x="850">Every plan explains what</tspan>
+        <tspan x="850" dy="14">SMEsCloud manages, what</tspan>
+        <tspan x="850" dy="14">the customer manages and</tspan>
+        <tspan x="850" dy="14">what requires additional</tspan>
+        <tspan x="850" dy="14">agreement.</tspan>
+      </text>
+    </g>
+  </g>
+
+  <g class="tile tile5">
+    <g class="tile-wrap">
+      <rect class="card-glow" x="974" y="16" width="220" height="320" rx="22" fill="url(#glow5)"/>
+      <rect class="card" x="982" y="24" width="204" height="304" rx="17"/>
+      <rect class="hover-bar" x="1030" y="38" width="108" height="5" rx="2.5" fill="#5C54D9"/>
+      <g class="icon-badge icon-nod" transform="translate(0 0)">
+        <circle cx="1084" cy="92" r="27" fill="#F3F1FF" stroke="#5C54D9" stroke-width="1.6"/>
+        <g transform="translate(1065 76)">
+          <path d="M7 22v-4a13 13 0 0 1 26 0v4" class="icon-stroke" stroke="#5C54D9"/>
+          <path d="M7 21H3v8h7v-8zM33 21h4v8h-7v-8z" fill="none" stroke="#5C54D9" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="20" cy="16" r="5" fill="none" stroke="#5C54D9" stroke-width="2.1"/>
+          <path d="M13 33c1.6-5 4.1-7.5 7-7.5s5.4 2.5 7 7.5" class="icon-stroke" stroke="#5C54D9"/>
+          <path d="M30 31h-5" class="icon-stroke" stroke="#5C54D9"/>
+        </g>
+      </g>
+      <text x="1084" y="154" text-anchor="middle" class="card-title">
+        <tspan x="1084">Practical human</tspan>
+        <tspan x="1084" dy="18">support</tspan>
+      </text>
+      <text x="1084" y="208" text-anchor="middle" class="body">
+        <tspan x="1084">Customers can discuss</tspan>
+        <tspan x="1084" dy="14">their application and</tspan>
+        <tspan x="1084" dy="14">operational requirements</tspan>
+        <tspan x="1084" dy="14">with someone who</tspan>
+        <tspan x="1084" dy="14">understands the platform.</tspan>
+      </text>
+    </g>
+  </g>
+</svg>

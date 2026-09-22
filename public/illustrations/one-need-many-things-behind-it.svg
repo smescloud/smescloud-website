@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1448" height="1235" viewBox="0 0 1448 1235" role="img" aria-labelledby="title desc">
+<title id="title">One need. Many things behind it.</title>
+<desc id="desc">Three simple customer needs flow into the infrastructure, security, networking, storage, monitoring, backup and operations responsibilities required behind them, with a variable usage cost visual.</desc>
+
+<defs>
+  <linearGradient id="panelGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#f8fbff"/>
+    <stop offset="100%" stop-color="#eef6ff"/>
+  </linearGradient>
+  <linearGradient id="tealGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#20b99a"/>
+    <stop offset="100%" stop-color="#0d8a73"/>
+  </linearGradient>
+  <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#3d7cff"/>
+    <stop offset="100%" stop-color="#245ed8"/>
+  </linearGradient>
+  <style>
+    .t { font-family: Inter, "Segoe UI", Arial, sans-serif; fill:#10233f; }
+    .heading { font-size:30px; font-weight:700; }
+    .label { font-size:25px; font-weight:600; }
+    .sub { font-size:24px; font-weight:700; }
+    .node { font-size:23px; font-weight:600; }
+    .card { fill:#fff; stroke:#d5e0ec; stroke-width:1.7; }
+    .line { stroke:#275e97; stroke-width:3.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    .divider { stroke:#c9dcf5; stroke-width:1.4; }
+  </style>
+</defs>
+
+<!-- Top heading -->
+<text x="724" y="45" class="t heading" text-anchor="middle">What I need</text>
+
+<!-- Top cards -->
+<g>
+  <rect x="218" y="64" width="304" height="174" rx="23" class="card"/>
+  <rect x="551" y="64" width="304" height="174" rx="23" class="card"/>
+  <rect x="883" y="64" width="304" height="174" rx="23" class="card"/>
+</g>
+
+<!-- Business Software icon -->
+<g transform="translate(330 82)" stroke="#2a5682" stroke-width="3.5" fill="none" stroke-linejoin="round">
+  <rect x="20" y="2" width="36" height="73" rx="3" fill="#eef6ff"/>
+  <rect x="0" y="30" width="22" height="45" rx="3" fill="#dcecff"/>
+  <rect x="54" y="38" width="22" height="37" rx="3" fill="#dcecff"/>
+  <rect x="34" y="55" width="10" height="20" fill="#2a5682"/>
+  <g fill="#3e79b8" stroke="none">
+    <rect x="29" y="14" width="7" height="7"/><rect x="41" y="14" width="7" height="7"/>
+    <rect x="29" y="27" width="7" height="7"/><rect x="41" y="27" width="7" height="7"/>
+    <rect x="29" y="40" width="7" height="7"/><rect x="41" y="40" width="7" height="7"/>
+    <rect x="7" y="39" width="8" height="5"/><rect x="7" y="50" width="8" height="5"/><rect x="7" y="61" width="8" height="5"/>
+    <rect x="61" y="47" width="8" height="5"/><rect x="61" y="58" width="8" height="5"/>
+  </g>
+  <path d="M-6 76H82"/>
+</g>
+<text x="370" y="218" class="t label" text-anchor="middle">Business Software</text>
+
+<!-- My Application icon -->
+<g transform="translate(643 84)">
+  <rect x="0" y="0" width="108" height="84" rx="9" fill="#f7fbff" stroke="#2d557e" stroke-width="3"/>
+  <path d="M0 0h108v24H0z" fill="url(#tealGrad)"/>
+  <circle cx="13" cy="12" r="4" fill="#fff"/><circle cx="25" cy="12" r="4" fill="#fff"/><circle cx="37" cy="12" r="4" fill="#fff"/>
+  <path d="M38 45l-14 12 14 12M70 45l14 12-14 12M60 39L48 75" fill="none" stroke="#2a5682" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="703" y="218" class="t label" text-anchor="middle">My Application</text>
+
+<!-- Kubernetes Resources icon -->
+<g transform="translate(981 78)">
+  <polygon points="50,0 92,24 92,72 50,96 8,72 8,24" fill="url(#blueGrad)"/>
+  <circle cx="50" cy="48" r="19" fill="none" stroke="#fff" stroke-width="4"/>
+  <circle cx="50" cy="48" r="4" fill="#fff"/>
+  <g stroke="#fff" stroke-width="4" stroke-linecap="round">
+    <path d="M50 20v12M50 64v12M22 48h12M66 48h12"/>
+    <path d="M30 28l9 9M61 59l9 9M70 28l-9 9M39 59l-9 9"/>
+  </g>
+</g>
+<text x="1035" y="218" class="t label" text-anchor="middle">Kubernetes Resources</text>
+
+<!-- Connectors -->
+<path d="M370 238v15c0 13 10 23 23 23h272c25 0 40 14 40 38" class="line"/>
+<path d="M703 238v76" class="line"/>
+<path d="M1035 238v15c0 13-10 23-23 23H741c-25 0-38 14-38 38" class="line"/>
+<path d="M693 304l10 13 10-13" class="line"/>
+
+<!-- Bridge label -->
+<rect x="536" y="310" width="334" height="47" rx="16" fill="#eef6ff" stroke="#80b4ff" stroke-width="1.8"/>
+<text x="703" y="343" class="t sub" text-anchor="middle">What it actually requires</text>
+<path d="M703 357v28" class="line"/>
+<path d="M693 374l10 13 10-13" class="line"/>
+
+<!-- Operations panel -->
+<rect x="200" y="372" width="1008" height="560" rx="27" fill="url(#panelGrad)" stroke="#78aef6" stroke-width="2"/>
+
+<!-- dividers -->
+<line x1="555" y1="430" x2="555" y2="520" class="divider"/>
+<line x1="846" y1="430" x2="846" y2="520" class="divider"/>
+<line x1="260" y1="552" x2="542" y2="552" class="divider"/>
+<line x1="566" y1="552" x2="838" y2="552" class="divider"/>
+<line x1="862" y1="552" x2="1148" y2="552" class="divider"/>
+<line x1="555" y1="572" x2="555" y2="730" class="divider"/>
+<line x1="846" y1="572" x2="846" y2="730" class="divider"/>
+
+<!-- Infrastructure -->
+<g transform="translate(355 392)">
+  <g>
+    <rect x="0" y="0" width="92" height="27" rx="6" fill="#324f73"/>
+    <rect x="0" y="31" width="92" height="27" rx="6" fill="#3d628e"/>
+    <rect x="0" y="62" width="92" height="27" rx="6" fill="#476e9d"/>
+    <rect x="13" y="10" width="22" height="5" rx="3" fill="#e9f3ff"/>
+    <rect x="13" y="41" width="22" height="5" rx="3" fill="#64ddb8"/>
+    <rect x="13" y="72" width="22" height="5" rx="3" fill="#64ddb8"/>
+    <circle cx="79" cy="13" r="3" fill="#4dc5ff"/>
+    <circle cx="79" cy="44" r="3" fill="#4dc5ff"/>
+    <circle cx="79" cy="75" r="3" fill="#4dc5ff"/>
+  </g>
+</g>
+<text x="401" y="532" class="t node" text-anchor="middle">Infrastructure</text>
+
+<!-- Security -->
+<g transform="translate(658 387)">
+  <path d="M45 0L86 16v31c0 31-17 54-41 68C21 101 4 78 4 47V16z" fill="url(#tealGrad)" stroke="#087b68" stroke-width="2"/>
+  <rect x="29" y="47" width="32" height="31" rx="5" fill="#fff"/>
+  <path d="M36 47v-9c0-13 18-13 18 0v9" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="45" cy="62" r="4" fill="#159a81"/>
+  <path d="M45 66v7" stroke="#159a81" stroke-width="3" stroke-linecap="round"/>
+</g>
+<text x="703" y="532" class="t node" text-anchor="middle">Security</text>
+
+<!-- Networking & TLS -->
+<g transform="translate(946 389)" fill="none" stroke="#2d69cb" stroke-width="4">
+  <circle cx="50" cy="48" r="42"/>
+  <path d="M8 48h84M50 6c18 18 18 66 0 84M50 6c-18 18-18 66 0 84M18 28c21 9 43 9 64 0M18 68c21-9 43-9 64 0"/>
+  <circle cx="79" cy="72" r="20" fill="#eef5ff" stroke="#2d69cb"/>
+  <rect x="70" y="68" width="18" height="15" rx="3" fill="#2d69cb" stroke="none"/>
+  <path d="M73 68v-5c0-9 12-9 12 0v5" stroke="#2d69cb" stroke-width="4"/>
+</g>
+<text x="996" y="532" class="t node" text-anchor="middle">Networking &amp; TLS</text>
+
+<!-- Storage -->
+<g transform="translate(360 575)">
+  <ellipse cx="42" cy="10" rx="36" ry="11" fill="#5b86d6" stroke="#2a59aa" stroke-width="2"/>
+  <path d="M6 10v24c0 6 16 11 36 11s36-5 36-11V10" fill="#4b73c1" stroke="#2a59aa" stroke-width="2"/>
+  <ellipse cx="42" cy="34" rx="36" ry="11" fill="#5b86d6" stroke="#2a59aa" stroke-width="2"/>
+  <path d="M6 34v24c0 6 16 11 36 11s36-5 36-11V34" fill="#3f66b4" stroke="#2a59aa" stroke-width="2"/>
+  <ellipse cx="42" cy="58" rx="36" ry="11" fill="#5b86d6" stroke="#2a59aa" stroke-width="2"/>
+  <circle cx="64" cy="32" r="4" fill="#eef5ff"/>
+  <circle cx="64" cy="56" r="4" fill="#eef5ff"/>
+</g>
+<text x="402" y="738" class="t node" text-anchor="middle">Storage</text>
+
+<!-- Monitoring -->
+<g transform="translate(647 576)">
+  <rect x="0" y="0" width="108" height="66" rx="5" fill="#f9fcff" stroke="#385a80" stroke-width="3"/>
+  <path d="M13 51l19-20 16 13 20-25 25 21" fill="none" stroke="#24a8df" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 66v13M33 80h42" stroke="#385a80" stroke-width="4" stroke-linecap="round"/>
+</g>
+<text x="701" y="738" class="t node" text-anchor="middle">Monitoring</text>
+
+<!-- Backup -->
+<g transform="translate(950 572)" fill="none" stroke="#4a63dc" stroke-width="6" stroke-linecap="round">
+  <path d="M77 19A43 43 0 1 1 20 13"/>
+  <path d="M20 13l3 20 19-6"/>
+  <circle cx="51" cy="48" r="15" fill="#eef1ff" stroke-width="4"/>
+  <path d="M51 39v10l8 6" stroke-width="4"/>
+</g>
+<text x="1001" y="738" class="t node" text-anchor="middle">Backup</text>
+
+<!-- Operations -->
+<g transform="translate(685 782) scale(.60)">
+  <g fill="#536f92" stroke="#405d80" stroke-width="2">
+    <path d="M47 0h18l4 13 12 5 12-6 13 13-6 12 5 12 13 4v18l-13 4-5 12 6 12-13 13-12-6-12 5-4 13H47l-4-13-12-5-12 6L6 99l6-12-5-12-13-4V53l13-4 5-12-6-12 13-13 12 6 12-5z"/>
+  </g>
+  <circle cx="56" cy="62" r="29" fill="#eef5fb"/>
+  <circle cx="56" cy="52" r="10" fill="#536f92"/>
+  <path d="M38 78c4-12 32-12 36 0" fill="#536f92"/>
+</g>
+<text x="719" y="900" class="t node" text-anchor="middle">Operations</text>
+
+<!-- Cost card -->
+<g>
+  <rect x="399" y="958" width="618" height="197" rx="22" class="card"/>
+</g>
+
+<!-- Invoice -->
+<g transform="translate(434 973)">
+  <path d="M0 0h84l22 22v113H0z" fill="#fff" stroke="#325679" stroke-width="3"/>
+  <path d="M84 0v22h22" fill="#e9f2fb" stroke="#325679" stroke-width="3"/>
+  <circle cx="43" cy="42" r="24" fill="url(#blueGrad)"/>
+  <text x="43" y="51" class="t" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">$</text>
+  <path d="M20 84h55M20 101h45M20 118h58" stroke="#7b9ab8" stroke-width="4" stroke-linecap="round"/>
+</g>
+
+<!-- Fluctuating cost graph -->
+<g transform="translate(558 981)">
+  <path d="M0 111H429" stroke="#8fb0d1" stroke-width="2"/>
+  <g stroke="#c3d7ec" stroke-width="1.4" stroke-dasharray="5 5">
+    <line x1="90" y1="70" x2="90" y2="111"/>
+    <line x1="130" y1="82" x2="130" y2="111"/>
+    <line x1="235" y1="48" x2="235" y2="111"/>
+    <line x1="283" y1="74" x2="283" y2="111"/>
+    <line x1="378" y1="75" x2="378" y2="111"/>
+    <line x1="426" y1="41" x2="426" y2="111"/>
+  </g>
+  <path d="M0 82 L51 80 L90 45 L130 61 L170 73 L235 23 L283 52 L330 82 L378 56 L426 17"
+        fill="none" stroke="#2e6dde" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#2e6dde" stroke="#1f58c2" stroke-width="1.3">
+    <circle cx="0" cy="82" r="6"/><circle cx="51" cy="80" r="6"/><circle cx="90" cy="45" r="6"/>
+    <circle cx="130" cy="61" r="6"/><circle cx="170" cy="73" r="6"/><circle cx="235" cy="23" r="6"/>
+    <circle cx="283" cy="52" r="6"/><circle cx="330" cy="82" r="6"/><circle cx="378" cy="56" r="6"/>
+    <circle cx="426" cy="17" r="6"/>
+  </g>
+</g>
+<text x="708" y="1139" class="t label" text-anchor="middle">Variable Usage Cost</text>
+
+</svg>

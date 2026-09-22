@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-labelledby="title desc">
+  <title id="title">SMEsCloud workload assessment flow</title>
+  <desc id="desc">Three workload entry paths flow into workload assessment and then into a managed SMEsCloud environment.</desc>
+
+  <defs>
+    <linearGradient id="cardGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fbff"/>
+      <stop offset="100%" stop-color="#eef5ff"/>
+    </linearGradient>
+    <linearGradient id="tealGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5ffff"/>
+      <stop offset="100%" stop-color="#edfafa"/>
+    </linearGradient>
+    <linearGradient id="blueTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f5fd6"/>
+      <stop offset="100%" stop-color="#12a6a0"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#124a9b" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .font { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .title { font-weight: 700; fill: #0f2f69; }
+      .body { font-weight: 400; fill: #334155; }
+      .small { font-size: 24px; }
+      .card-title { font-size: 27px; }
+      .section-title { font-size: 42px; font-weight: 750; }
+      .benefit { font-size: 23px; font-weight: 650; fill: #26364b; }
+      .stroke-blue { stroke: #2160d8; }
+      .stroke-teal { stroke: #0f9f9a; }
+    </style>
+  </defs>
+
+  <!-- background -->
+  <rect width="1200" height="1500" fill="#ffffff"/>
+
+  <!-- TOP CARDS -->
+  <g filter="url(#softShadow)">
+    <rect x="45" y="45" width="340" height="555" rx="24" fill="url(#cardGlow)" stroke="#b8cff8" stroke-width="3"/>
+    <rect x="430" y="45" width="340" height="555" rx="24" fill="url(#cardGlow)" stroke="#b8cff8" stroke-width="3"/>
+    <rect x="815" y="45" width="340" height="555" rx="24" fill="url(#cardGlow)" stroke="#b8cff8" stroke-width="3"/>
+  </g>
+
+  <!-- Card 1 icon: container + shield -->
+  <g transform="translate(0,0)">
+    <circle cx="215" cy="155" r="92" fill="#e8f0ff"/>
+    <polygon points="150,125 215,107 280,125 215,145" fill="#7aa6ff" stroke="#174ca8" stroke-width="4"/>
+    <polygon points="150,125 150,202 215,224 215,145" fill="#2f6fe0" stroke="#174ca8" stroke-width="4"/>
+    <polygon points="215,145 280,125 280,202 215,224" fill="#5a91ef" stroke="#174ca8" stroke-width="4"/>
+    <g stroke="#9ec0ff" stroke-width="5" opacity="0.9">
+      <line x1="165" y1="143" x2="165" y2="192"/>
+      <line x1="181" y1="139" x2="181" y2="198"/>
+      <line x1="197" y1="135" x2="197" y2="204"/>
+    </g>
+    <path d="M253 170 L285 160 L317 170 L317 205 C317 230 300 247 285 254 C270 247 253 230 253 205 Z" fill="#2f6fe0" stroke="#ffffff" stroke-width="5"/>
+    <path d="M270 205 l10 10 l20 -24" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Card 2 icon: code window + magnifier -->
+  <g>
+    <circle cx="600" cy="155" r="92" fill="#e8f0ff"/>
+    <rect x="523" y="104" width="130" height="96" rx="12" fill="#ffffff" stroke="#1d57c8" stroke-width="5"/>
+    <path d="M523 128 H653" stroke="#1d57c8" stroke-width="5"/>
+    <circle cx="540" cy="116" r="5" fill="#bcd1ff"/>
+    <circle cx="556" cy="116" r="5" fill="#bcd1ff"/>
+    <circle cx="572" cy="116" r="5" fill="#bcd1ff"/>
+    <path d="M565 151 l-18 16 l18 16 M603 145 l-13 44 M623 151 l18 16 l-18 16" fill="none" stroke="#1d57c8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="646" cy="184" r="29" fill="#ffffff" stroke="#1d57c8" stroke-width="6"/>
+    <path d="M666 205 L695 234" stroke="#1d57c8" stroke-width="9" stroke-linecap="round"/>
+  </g>
+
+  <!-- Card 3 icon: pipeline + gear -->
+  <g>
+    <circle cx="985" cy="155" r="92" fill="#e8f0ff"/>
+    <path d="M924 129 H1044" stroke="#70bfc4" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="924" cy="129" r="17" fill="#ffffff" stroke="#2d63cb" stroke-width="6"/>
+    <circle cx="984" cy="129" r="17" fill="#ffffff" stroke="#4b7bda" stroke-width="6"/>
+    <circle cx="1044" cy="129" r="17" fill="#ffffff" stroke="#16a39e" stroke-width="6"/>
+    <g transform="translate(1005 196)">
+      <circle r="37" fill="#2d63cb"/>
+      <circle r="17" fill="#ffffff"/>
+      <g fill="#2d63cb">
+        <rect x="-7" y="-54" width="14" height="19" rx="3"/>
+        <rect x="-7" y="35" width="14" height="19" rx="3"/>
+        <rect x="35" y="-7" width="19" height="14" rx="3"/>
+        <rect x="-54" y="-7" width="19" height="14" rx="3"/>
+        <rect transform="rotate(45)" x="-7" y="-54" width="14" height="19" rx="3"/>
+        <rect transform="rotate(135)" x="-7" y="-54" width="14" height="19" rx="3"/>
+        <rect transform="rotate(225)" x="-7" y="-54" width="14" height="19" rx="3"/>
+        <rect transform="rotate(315)" x="-7" y="-54" width="14" height="19" rx="3"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Top card text -->
+  <g class="font">
+    <text x="215" y="287" class="title card-title" text-anchor="middle">Tested container image</text>
+    <line x1="150" x2="280" y1="332" y2="332" stroke="#c6d8fb" stroke-width="4" stroke-linecap="round"/>
+    <text x="215" y="382" class="body small" text-anchor="middle">
+      <tspan x="215" dy="0">Provide a tested</tspan>
+      <tspan x="215" dy="34">application image from</tspan>
+      <tspan x="215" dy="34">an approved container</tspan>
+      <tspan x="215" dy="34">registry.</tspan>
+    </text>
+
+    <text x="600" y="286" class="title card-title" text-anchor="middle">
+      <tspan x="600" dy="0">Source repository</tspan>
+      <tspan x="600" dy="34">assessment</tspan>
+    </text>
+    <line x1="535" x2="665" y1="350" y2="350" stroke="#c6d8fb" stroke-width="4" stroke-linecap="round"/>
+    <text x="600" y="397" class="body small" text-anchor="middle">
+      <tspan x="600" dy="0">SMEsCloud can assess</tspan>
+      <tspan x="600" dy="34">the source repository and</tspan>
+      <tspan x="600" dy="34">provide scoped assistance</tspan>
+      <tspan x="600" dy="34">creating a repeatable</tspan>
+      <tspan x="600" dy="34">container build process.</tspan>
+    </text>
+
+    <text x="985" y="287" class="title card-title" text-anchor="middle">Pipeline assistance</text>
+    <line x1="920" x2="1050" y1="332" y2="332" stroke="#c6d8fb" stroke-width="4" stroke-linecap="round"/>
+    <text x="985" y="382" class="body small" text-anchor="middle">
+      <tspan x="985" dy="0">SMEsCloud can help</tspan>
+      <tspan x="985" dy="34">prepare deployment</tspan>
+      <tspan x="985" dy="34">automation according to</tspan>
+      <tspan x="985" dy="34">an agreed implementation</tspan>
+      <tspan x="985" dy="34">scope.</tspan>
+    </text>
+  </g>
+
+  <!-- Merge connector -->
+  <path d="M215 600 V635 Q215 665 245 665 H955 Q985 665 985 635 V600" fill="none" stroke="#2160d8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M600 665 V720" stroke="#2160d8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M580 700 L600 724 L620 700" fill="none" stroke="#2160d8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Workload assessment -->
+  <g filter="url(#softShadow)">
+    <rect x="190" y="748" width="820" height="245" rx="26" fill="url(#tealGlow)" stroke="#159b9f" stroke-width="3"/>
+  </g>
+  <circle cx="330" cy="870" r="82" fill="#e4f7f7"/>
+  <!-- clipboard icon -->
+  <rect x="278" y="820" width="78" height="105" rx="10" fill="#ffffff" stroke="#159b9f" stroke-width="6"/>
+  <rect x="300" y="808" width="34" height="18" rx="8" fill="#159b9f"/>
+  <g fill="none" stroke="#159b9f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M292 851 l8 8 l14 -16"/>
+    <line x1="320" y1="854" x2="342" y2="854"/>
+    <path d="M292 881 l8 8 l14 -16"/>
+    <line x1="320" y1="884" x2="342" y2="884"/>
+    <path d="M292 911 l8 8 l14 -16"/>
+    <line x1="320" y1="914" x2="342" y2="914"/>
+  </g>
+  <circle cx="362" cy="907" r="27" fill="#ffffff" stroke="#159b9f" stroke-width="6"/>
+  <path d="M381 926 L407 952" stroke="#159b9f" stroke-width="8" stroke-linecap="round"/>
+  <text x="465" y="887" class="font section-title" fill="#0d7f82">Workload assessment</text>
+
+  <!-- Down arrow -->
+  <path d="M600 994 V1080" stroke="#159b9f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M579 1058 L600 1084 L621 1058" fill="none" stroke="#159b9f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Managed environment -->
+  <g filter="url(#softShadow)">
+    <rect x="95" y="1110" width="1010" height="325" rx="28" fill="url(#cardGlow)" stroke="#2160d8" stroke-width="3"/>
+  </g>
+
+  <!-- server icon -->
+  <circle cx="245" cy="1273" r="102" fill="#e5eeff"/>
+  <g>
+    <rect x="170" y="1200" width="130" height="39" rx="8" fill="#316fe0"/>
+    <rect x="170" y="1248" width="130" height="39" rx="8" fill="#316fe0"/>
+    <rect x="170" y="1296" width="130" height="39" rx="8" fill="#316fe0"/>
+    <g fill="#9ee0d8">
+      <circle cx="276" cy="1219.5" r="6"/>
+      <circle cx="276" cy="1267.5" r="6"/>
+      <circle cx="276" cy="1315.5" r="6"/>
+    </g>
+    <g stroke="#dfe9ff" stroke-width="4" stroke-linecap="round">
+      <line x1="185" y1="1220" x2="225" y2="1220"/>
+      <line x1="185" y1="1268" x2="225" y2="1268"/>
+      <line x1="185" y1="1316" x2="225" y2="1316"/>
+    </g>
+    <path d="M255 1280 L288 1269 L321 1280 L321 1316 C321 1342 303 1360 288 1368 C273 1360 255 1342 255 1316 Z" fill="#14a5a0" stroke="#ffffff" stroke-width="6"/>
+    <path d="M273 1318 l11 11 l22 -27" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="410" y="1190" class="font" font-size="38" font-weight="750" fill="#0f4fa8">Managed SMEsCloud environment</text>
+  <line x1="410" x2="1040" y1="1235" y2="1235" stroke="#c5d7fb" stroke-width="3"/>
+
+  <!-- benefit icons and separators -->
+  <g class="font">
+    <!-- Secure -->
+    <g transform="translate(470 1312)">
+      <path d="M0 -34 L30 -24 L30 7 C30 31 14 45 0 52 C-14 45 -30 31 -30 7 L-30 -24 Z" fill="#16a5a0"/>
+      <rect x="-10" y="-4" width="20" height="20" rx="4" fill="#ffffff"/>
+      <path d="M-6 -4 V-11 A6 6 0 0 1 6 -11 V-4" fill="none" stroke="#ffffff" stroke-width="4"/>
+      <text x="0" y="88" text-anchor="middle" class="benefit">Secure</text>
+    </g>
+
+    <line x1="575" x2="575" y1="1280" y2="1380" stroke="#c7d8fa" stroke-width="2"/>
+
+    <!-- Scalable -->
+    <g transform="translate(670 1315)">
+      <rect x="-42" y="6" width="18" height="36" rx="3" fill="#2e6fe0"/>
+      <rect x="-15" y="-8" width="18" height="50" rx="3" fill="#4a83e9"/>
+      <rect x="12" y="-23" width="18" height="65" rx="3" fill="#16a5a0"/>
+      <path d="M-35 -25 C-8 -23 10 -35 32 -58" fill="none" stroke="#2e6fe0" stroke-width="5" stroke-linecap="round"/>
+      <path d="M18 -58 H32 V-44" fill="none" stroke="#2e6fe0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="0" y="85" text-anchor="middle" class="benefit">Scalable</text>
+    </g>
+
+    <line x1="770" x2="770" y1="1280" y2="1380" stroke="#c7d8fa" stroke-width="2"/>
+
+    <!-- Reliable -->
+    <g transform="translate(865 1314)">
+      <circle r="36" fill="#16a5a0"/>
+      <circle r="17" fill="#ffffff"/>
+      <g fill="#16a5a0">
+        <rect x="-6" y="-52" width="12" height="18" rx="2"/>
+        <rect x="-6" y="34" width="12" height="18" rx="2"/>
+        <rect x="34" y="-6" width="18" height="12" rx="2"/>
+        <rect x="-52" y="-6" width="18" height="12" rx="2"/>
+        <rect transform="rotate(45)" x="-6" y="-52" width="12" height="18" rx="2"/>
+        <rect transform="rotate(135)" x="-6" y="-52" width="12" height="18" rx="2"/>
+        <rect transform="rotate(225)" x="-6" y="-52" width="12" height="18" rx="2"/>
+        <rect transform="rotate(315)" x="-6" y="-52" width="12" height="18" rx="2"/>
+      </g>
+      <text x="0" y="87" text-anchor="middle" class="benefit">Reliable</text>
+    </g>
+
+    <line x1="965" x2="965" y1="1280" y2="1380" stroke="#c7d8fa" stroke-width="2"/>
+
+    <!-- Monitored -->
+    <g transform="translate(1030 1314)">
+      <rect x="-44" y="-36" width="88" height="58" rx="7" fill="#ffffff" stroke="#245ec9" stroke-width="5"/>
+      <path d="M-31 1 L-17 -8 L-3 8 L12 -18 L26 2 L37 -3" fill="none" stroke="#2e6fe0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="0" y1="22" x2="0" y2="38" stroke="#245ec9" stroke-width="5"/>
+      <line x1="-18" y1="38" x2="18" y2="38" stroke="#245ec9" stroke-width="5" stroke-linecap="round"/>
+      <text x="0" y="87" text-anchor="middle" class="benefit">Monitored</text>
+    </g>
+  </g>
+</svg>

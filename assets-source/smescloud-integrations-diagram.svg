@@ -1,0 +1,722 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="817"
+  height="559"
+  viewBox="0 0 817 559"
+  role="img"
+  aria-labelledby="title description"
+>
+  <title id="title">Cloud application integrations diagram</title>
+  <desc id="description">
+    A cloud platform architecture diagram connecting version control,
+    registries, CDNs, CI systems, languages, databases, queues, observability,
+    a firewall, and Kubernetes namespaces to the SMEsCloud platform.
+  </desc>
+
+  <defs>
+    <linearGradient id="brandBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22b8ef"/>
+      <stop offset="0.5" stop-color="#087fc8"/>
+      <stop offset="1" stop-color="#06458f"/>
+    </linearGradient>
+
+    <linearGradient id="brandGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#82d53d"/>
+      <stop offset="1" stop-color="#2da43a"/>
+    </linearGradient>
+
+    <linearGradient id="brandServer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#062d58"/>
+      <stop offset="1" stop-color="#020e25"/>
+    </linearGradient>
+
+    <linearGradient id="brandShield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#169ee8"/>
+      <stop offset="1" stop-color="#073b78"/>
+    </linearGradient>
+
+    <linearGradient id="wireGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#467aff"/>
+      <stop offset="0.5" stop-color="#00d5dd"/>
+      <stop offset="1" stop-color="#31e796"/>
+    </linearGradient>
+
+    <filter id="wireGlow" x="-60%" y="-120%" width="220%" height="340%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <symbol id="card" viewBox="0 0 59 58">
+      <rect
+        x="1.25"
+        y="1.25"
+        width="56.5"
+        height="55.5"
+        rx="9"
+        fill="none"
+        stroke="#3d5783"
+        stroke-width="2.5"
+      />
+    </symbol>
+
+    <symbol id="plusCard" viewBox="0 0 59 59">
+      <rect
+        x="1.25"
+        y="1.25"
+        width="56.5"
+        height="56.5"
+        rx="9"
+        fill="none"
+        stroke="#45618f"
+        stroke-width="2.5"
+        stroke-dasharray="8 7"
+      />
+      <path d="M29.5 21v17M21 29.5h17" fill="none" stroke="#8494ad" stroke-width="3"/>
+    </symbol>
+
+    <symbol id="icon-smescloud" viewBox="0 0 210 170">
+      <!-- Blue cloud outline -->
+      <path
+        d="M73 120H43C20 120 8 103 9 82c1-20 16-36 37-37C51 23 70 9 93 9c25 0 44 15 50 37 17-7 36 3 40 22 8 0 14 3 18 7"
+        fill="none"
+        stroke="url(#brandBlue)"
+        stroke-width="9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+
+      <!-- Green orbital sweep -->
+      <path
+        d="M36 123c39 17 106 7 145-25 13-11 18-22 15-31 11 5 14 15 9 26-14 30-75 56-133 51-16-1-28-8-36-21z"
+        fill="url(#brandGreen)"
+      />
+
+      <!-- Rising capacity bars -->
+      <path d="M74 67V49l17-8v26z" fill="url(#brandBlue)"/>
+      <path d="M95 67V35l19-9v41z" fill="url(#brandBlue)"/>
+      <path d="M119 67V21l21-10v56z" fill="url(#brandGreen)"/>
+
+      <!-- Server stack -->
+      <g stroke="#f7fbff" stroke-width="3.5">
+        <rect x="68" y="66" width="78" height="25" rx="6" fill="url(#brandServer)"/>
+        <rect x="68" y="89" width="78" height="25" rx="6" fill="url(#brandServer)"/>
+        <rect x="68" y="112" width="78" height="25" rx="6" fill="url(#brandServer)"/>
+      </g>
+
+      <g fill="url(#brandGreen)">
+        <circle cx="82" cy="78.5" r="4"/>
+        <circle cx="94" cy="78.5" r="4"/>
+        <circle cx="82" cy="101.5" r="4"/>
+        <circle cx="94" cy="101.5" r="4"/>
+        <circle cx="82" cy="124.5" r="4"/>
+        <circle cx="94" cy="124.5" r="4"/>
+      </g>
+
+      <g stroke="#f7fbff" stroke-width="3.5" stroke-linecap="round">
+        <path d="M119 78.5h17"/>
+        <path d="M119 101.5h17"/>
+        <path d="M119 124.5h17"/>
+      </g>
+
+      <!-- Security shield -->
+      <path
+        d="M146 91c10 8 20 11 31 13v17c0 21-11 34-31 44-20-10-31-23-31-44v-17c11-2 21-5 31-13z"
+        fill="url(#brandShield)"
+        stroke="#f7fbff"
+        stroke-width="4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M146 99c8 6 15 8 23 10v12c0 16-8 26-23 34-15-8-23-18-23-34v-12c8-2 15-4 23-10z"
+        fill="none"
+        stroke="#f7fbff"
+        stroke-width="2.5"
+      />
+      <path
+        d="m133 126 9 9 18-22"
+        fill="none"
+        stroke="#f7fbff"
+        stroke-width="5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </symbol>
+
+    <symbol id="icon-firewall" viewBox="0 0 140 88">
+      <g stroke="#173c6b" stroke-width="3.5" stroke-linejoin="round">
+        <rect x="3" y="7" width="94" height="68" rx="6" fill="#ff5057"/>
+        <path d="M3 25h94M3 45h94M3 65h94" fill="none"/>
+        <path d="M35 7v18M66 7v18M22 25v20M58 25v20M83 25v20M35 45v20M70 45v20M22 65v10M55 65v10M82 65v10" fill="none"/>
+      </g>
+
+      <path
+        d="M109 26c9 7 18 10 29 11v17c0 14-10 24-29 31-19-7-29-17-29-31V37c11-1 20-4 29-11z"
+        fill="#5eb0f2"
+        stroke="#173c6b"
+        stroke-width="3.8"
+        stroke-linejoin="round"
+      />
+      <path d="M101 51v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#173c6b" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="96" y="50" width="26" height="20" rx="3" fill="#5eb0f2" stroke="#173c6b" stroke-width="3.5"/>
+      <circle cx="109" cy="59" r="2.8" fill="#173c6b"/>
+      <path d="M109 61v4" stroke="#173c6b" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="icon-kubernetes-namespaces" viewBox="0 0 220 90">
+      <!-- Namespace boundaries -->
+      <g fill="none" stroke="#1d3b68" stroke-width="2.4">
+        <rect x="2" y="10" width="101" height="77" rx="7"/>
+        <rect x="117" y="10" width="101" height="77" rx="7"/>
+      </g>
+
+      <!-- Namespace badges -->
+      <g fill="#326ce5">
+        <path d="m84 0 14 8v16l-14 8-14-8V8z"/>
+        <path d="m202 0 14 8v16l-14 8-14-8V8z"/>
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2 1.6">
+        <rect x="76" y="8" width="16" height="12" rx="1"/>
+        <rect x="194" y="8" width="16" height="12" rx="1"/>
+      </g>
+      <g fill="#ffffff" font-family="Arial, sans-serif" font-size="8" text-anchor="middle">
+        <text x="84" y="28">ns</text>
+        <text x="202" y="28">ns</text>
+      </g>
+
+      <!-- Left namespace workloads -->
+      <g fill="#326ce5">
+        <path d="m25 25 12 7v14l-12 7-12-7V32z"/>
+        <path d="m66 28 12 7v14l-12 7-12-7V35z"/>
+        <path d="m45 54 12 7v14l-12 7-12-7V61z"/>
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 39 7-6 7 6m-14 0 7 6 7-6"/>
+        <path d="m60 39 6-3 6 3v7l-6 3-6-3zm6-3v7m-6-4 6 4 6-4"/>
+        <path d="M39 69a7 7 0 1 1 4 5m-4 0 4 .5-.8-4"/>
+      </g>
+
+      <!-- Right namespace workloads -->
+      <g fill="#326ce5">
+        <path d="m140 27 12 7v14l-12 7-12-7V34z"/>
+        <path d="m174 27 12 7v14l-12 7-12-7V34z"/>
+        <path d="m150 54 12 7v14l-12 7-12-7V61z"/>
+        <path d="m190 54 12 7v14l-12 7-12-7V61z"/>
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m134 38 6-3 6 3v7l-6 3-6-3zm6-3v7m-6-4 6 4 6-4"/>
+        <path d="m168 38 6-3 6 3v7l-6 3-6-3zm6-3v7m-6-4 6 4 6-4"/>
+        <path d="M144 69a7 7 0 1 1 4 5m-4 0 4 .5-.8-4"/>
+        <path d="M190 62v5m-6 0h12m-10 0v6m8-6v6m-10 0h4m4 0h4"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-github" viewBox="0 0 32 32">
+      <path
+        fill="currentColor"
+        d="M16 3.2A12.8 12.8 0 0 0 12 28.15c.64.12.87-.28.87-.62v-2.25c-3.56.78-4.31-1.52-4.31-1.52-.58-1.5-1.42-1.9-1.42-1.9-1.16-.81.09-.79.09-.79 1.29.09 1.97 1.34 1.97 1.34 1.14 1.99 3 1.42 3.73 1.08.11-.84.45-1.42.81-1.75-2.84-.33-5.83-1.44-5.83-6.42 0-1.42.5-2.58 1.32-3.49-.13-.33-.57-1.66.13-3.44 0 0 1.08-.35 3.52 1.33A12 12 0 0 1 16 9.28c1.09 0 2.18.15 3.2.44 2.44-1.68 3.51-1.33 3.51-1.33.71 1.78.26 3.11.13 3.44.82.91 1.32 2.07 1.32 3.49 0 4.99-3 6.08-5.85 6.41.46.4.87 1.2.87 2.42v3.38c0 .34.23.75.88.62A12.8 12.8 0 0 0 16 3.2z"
+      />
+    </symbol>
+
+    <symbol id="icon-gitlab" viewBox="0 0 32 32">
+      <path d="M16 28 4.5 19.5 8.7 5.2l3.1 8.1h8.4l3.1-8.1 4.2 14.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="m4.5 19.5 7.3-6.2L16 28m11.5-8.5-7.3-6.2L16 28M11.8 13.3 16 28l4.2-14.7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-bitbucket" viewBox="0 0 32 32">
+      <path d="M6 7h20l-2.1 18H8.1z" fill="currentColor"/>
+      <path d="M12.5 12.2h7.8l-1 7.8h-5.9z" fill="#ffffff"/>
+    </symbol>
+
+    <symbol id="icon-docker" viewBox="0 0 36 30">
+      <g fill="currentColor">
+        <rect x="4" y="10" width="4" height="4" rx=".5"/>
+        <rect x="9" y="10" width="4" height="4" rx=".5"/>
+        <rect x="14" y="10" width="4" height="4" rx=".5"/>
+        <rect x="9" y="5" width="4" height="4" rx=".5"/>
+        <rect x="14" y="5" width="4" height="4" rx=".5"/>
+        <rect x="14" y="0" width="4" height="4" rx=".5"/>
+        <rect x="19" y="10" width="4" height="4" rx=".5"/>
+        <path d="M2 15h25c1.7 0 2.3-.5 3.2-1.8.8-1.1 1.7-1.5 3.1-1.7-.2 2-1 3.8-2.5 5.1-2.3 2.1-5.3 2.9-9.6 2.9H14c-5.2 0-9.4-1.2-12-4.5z"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-cloud-box" viewBox="0 0 34 30">
+      <path d="M9.5 23.5h15.8a6 6 0 0 0 .5-12 8.5 8.5 0 0 0-15.7-1.8A6.9 6.9 0 0 0 9.5 23.5z" fill="currentColor"/>
+      <path d="m17 12.2 5 2.7v5.6L17 23l-5-2.5v-5.6zm0 0v5.4m-5-2.7 5 2.7 5-2.7" fill="none" stroke="#ffffff" stroke-width="1.45" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-cloud" viewBox="0 0 36 30">
+      <path d="M7.5 23.5h20a6.2 6.2 0 0 0 .3-12.4A9.5 9.5 0 0 0 10.3 9a7.4 7.4 0 0 0-2.8 14.5z" fill="currentColor"/>
+      <path d="M5 21.2h25" stroke="#ffffff" stroke-width="1.5"/>
+    </symbol>
+
+    <symbol id="icon-stopwatch" viewBox="0 0 32 32">
+      <circle cx="16" cy="18" r="10" fill="currentColor"/>
+      <circle cx="16" cy="18" r="6.2" fill="#ffffff"/>
+      <path d="M16 18V13m-3.5-10h7M16 3v5m7.1 2.2 2-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="m16 18 4-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="icon-wave" viewBox="0 0 34 30">
+      <path d="M3 23C8 9 19 3 31 7 20 6 11 12 7 22c7-9 15-12 24-9-9 0-16 4-20 11 6-5 12-7 19-5-7 1-12 3-15 7-5 0-8-1-12-3z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-ci" viewBox="0 0 36 34">
+      <g fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="10" cy="8" r="4"/>
+        <circle cx="26" cy="17" r="4"/>
+        <circle cx="13" cy="27" r="4"/>
+        <path d="M13.5 10.2 22.4 15M23 20l-7 4.5M10 12v11"/>
+        <path d="m8 6 4 2-4 2zm16 9 4 2-4 2zm-13 10 4 2-4 2z"/>
+      </g>
+    </symbol>
+
+    <symbol id="icon-circleci" viewBox="0 0 32 32">
+      <path d="M16 3A13 13 0 1 1 3.7 20h7a6.7 6.7 0 1 0 0-8H3.7A13 13 0 0 1 16 3z" fill="currentColor"/>
+      <circle cx="16" cy="16" r="3.2" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-layers" viewBox="0 0 34 34">
+      <path d="m17 5 11 6-11 6L6 11zm-11 12 11 6 11-6M6 23l11 6 11-6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-runner" viewBox="0 0 34 34">
+      <circle cx="21" cy="6.5" r="2.7" fill="currentColor"/>
+      <path d="m15 12 5-3 4 4 5 1.5M18 11.5l-2 8-6 4m7-4 5 3 1 7M15 15l-5 1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-puzzle" viewBox="0 0 34 34">
+      <path d="M8 9h7a4 4 0 1 1 6 0h5v7a4 4 0 1 1 0 6v5h-7a4 4 0 1 0-6 0H8v-6a4 4 0 1 1 0-6z" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-node" viewBox="0 0 34 34">
+      <path d="m17 3.5 11.5 6.7v13.5L17 30.5 5.5 23.7V10.2z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text x="17" y="21.5" fill="currentColor" font-size="12" font-weight="800" text-anchor="middle" font-family="Arial, sans-serif">JS</text>
+    </symbol>
+
+    <symbol id="icon-python" viewBox="0 0 34 34">
+      <path d="M16.5 4c-7 0-6.5 3-6.5 3v5h7v1.5H7s-4-.5-4 6 3.5 6.5 3.5 6.5H11v-4c0-3 2.5-5 5-5h7c2.5 0 4-2 4-4V8s.6-4-6.5-4zm-2.7 2.7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="currentColor"/>
+      <path d="M17.5 30c7 0 6.5-3 6.5-3v-5h-7v-1.5h10s4 .5 4-6S27.5 8 27.5 8H23v4c0 3-2.5 5-5 5h-7c-2.5 0-4 2-4 4v5s-.6 4 6.5 4zm2.7-2.7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-java" viewBox="0 0 34 34">
+      <path d="M12 23c-5.5 1-2.3 3.2 4.2 3.2 6.2 0 9.4-1.3 9.4-2.8M10 27.5c-4 1.4 2.1 2.8 7.8 2.8 7.1 0 10.2-1.5 8.5-2.4M10.5 19.5h14c-.3 2.6-1.9 4-6.9 4s-6.8-1.3-7.1-4zM17 17c-4-3 5.2-4.5 1.8-8M20 15.5c5.4-4-2.6-5.2 3-10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-rust" viewBox="0 0 36 36">
+      <path d="M18 3.5l2.2 2.8 3.5-1 1.1 3.5 3.7.2-.2 3.7 3.3 1.6-1.7 3.3 2.4 2.7-2.8 2.3 1 3.5-3.5 1.1-.2 3.7-3.7-.2-1.6 3.3-3.3-1.7-2.7 2.4-2.3-2.8-3.5 1-1.1-3.5-3.7-.2.2-3.7-3.3-1.6 1.7-3.3-2.4-2.7 2.8-2.3-1-3.5 3.5-1.1.2-3.7 3.7.2 1.6-3.3 3.3 1.7z" fill="currentColor"/>
+      <circle cx="18" cy="18" r="10" fill="#ffffff"/>
+      <text x="18" y="22.5" fill="currentColor" font-size="14" font-weight="800" text-anchor="middle" font-family="Georgia, serif">R</text>
+    </symbol>
+
+    <symbol id="icon-postgres" viewBox="0 0 36 36">
+      <path d="M10.5 8.5C13 4 23.5 4 26 9c2.5 5.2-.8 14.1-4.2 16.6-.4 4.8-2.3 6.5-4 5.2-1.1-.8-.4-3.8-.3-5.1-2.1 1.4-4.3 1.1-5.5-.2-1.4-1.5-.8-3.7.6-4.8-2.7-3.4-4.1-8.6-2.1-12.2z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+      <path d="M17.5 25.7c.3-3.8 1-6.8 3.4-8.2 2.1-1.2 3.1.9 1.7 2-1.1.9-3.1.7-4.8.4M12.6 20.7c1.4 1.6 3.2 1.7 5.2-.8M13.5 10.2c2.4-2.4 6.5-2.4 9 0" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="15.2" cy="12.6" r=".9" fill="currentColor"/>
+      <circle cx="21.2" cy="12.6" r=".9" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="icon-mongo" viewBox="0 0 34 34">
+      <path d="M17 2.5c4.3 5.6 8.2 10.3 7.4 17-.7 5.9-4 9-7.4 11-3.4-2-6.7-5.1-7.4-11-.8-6.7 3.1-11.4 7.4-17z" fill="currentColor"/>
+      <path d="M17 7v23" stroke="#ffffff" stroke-width="1.25"/>
+    </symbol>
+
+    <symbol id="icon-redis" viewBox="0 0 36 34">
+      <path d="m18 5 14 5-14 5L4 10zm0 8 14 5-14 5L4 18zm0 8 14 5-14 5-14-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="m9 8 9 3.2L27 8m-18 8 9 3.2 9-3.2m-18 8 9 3.2 9-3.2" fill="none" stroke="currentColor" stroke-width="1.1"/>
+    </symbol>
+
+    <symbol id="icon-rabbit" viewBox="0 0 34 34">
+      <path d="M6 7h6v12h5V7h6v12h5v9H6z" fill="currentColor"/>
+      <circle cx="23.5" cy="24" r="2" fill="#ffffff"/>
+    </symbol>
+
+    <symbol id="icon-datadog" viewBox="0 0 34 34">
+      <path d="m8 6 4 2 7-2 6 5 3 1-2 3 1 9-6 4-9-1-4-5 1-7-3-4z" fill="currentColor"/>
+      <path d="m12 14 4-2 6 3-1 7-6 2-4-4z" fill="#ffffff"/>
+      <circle cx="14.3" cy="16" r="1" fill="currentColor"/>
+      <circle cx="20" cy="16" r="1" fill="currentColor"/>
+      <path d="m15 20 2 1 2-1" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    </symbol>
+
+    <symbol id="icon-grafana" viewBox="0 0 36 36">
+      <path d="M18 4c7.7 0 14 6.3 14 14 0 3.2-1 6.1-2.8 8.5l-4.8-3.6A8 8 0 1 0 18 26v6C10.3 32 4 25.7 4 18c0-2.4.6-4.6 1.6-6.6l4.9 3A8 8 0 0 0 18 26c4.4 0 8-3.6 8-8s-3.6-8-8-8c-2.6 0-4.9 1.2-6.3 3.1L6.8 9.6A14 14 0 0 1 18 4z" fill="currentColor"/>
+      <circle cx="18" cy="18" r="3.2" fill="#ffffff"/>
+    </symbol>
+
+    <symbol id="icon-bucket" viewBox="0 0 34 34">
+      <ellipse cx="17" cy="7.5" rx="11.5" ry="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M5.5 7.5 7.2 27c.2 2.5 19.4 2.5 19.6 0l1.7-19.5M7 24c5.7 2.4 14.3 2.4 20 0" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+  </defs>
+
+  <style>
+    .section-label {
+      fill: #8092af;
+      font: 600 15.5px Arial, Helvetica, sans-serif;
+    }
+
+    .platform-label {
+      fill: #1d3b68;
+      font: 600 12px Arial, Helvetica, sans-serif;
+      text-anchor: middle;
+    }
+
+    .icon {
+      color: #d6deee;
+    }
+
+    .icon-on-light {
+      color: #1d3b68;
+    }
+
+    .wire-base {
+      fill: none;
+      stroke: #176f91;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.62;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .wire-pulse {
+      fill: none;
+      stroke: url(#wireGradient);
+      stroke-width: 1.7;
+      stroke-dasharray: 8 9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: url(#wireGlow);
+      opacity: 0.82;
+      vector-effect: non-scaling-stroke;
+      animation: connector-flow 0.4s linear infinite;
+    }
+
+    .data-packet {
+      fill: #efffff;
+      stroke: #00e6d2;
+      stroke-width: 1.8;
+      filter: url(#wireGlow);
+      opacity: 0;
+      pointer-events: none;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .data-packet.blue {
+      stroke: #3aa8ff;
+    }
+
+    @keyframes connector-flow {
+      to { stroke-dashoffset: -34; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .data-packet { display: none; }
+      .wire-pulse {
+        animation: none;
+        stroke-dasharray: none;
+      }
+    }
+  </style>
+
+  <!-- Main platform panel -->
+  <rect x="259" y="22" width="292" height="514" rx="8" fill="none" stroke="#3e5b87" stroke-width="2.4"/>
+
+  <!-- Connectors -->
+  <g aria-hidden="true">
+    <path
+      class="wire-base"
+      d="M83 93h14m59 0h14m59 0h30M83 220h14m59 0h14m59 0h30M83 347h14m59 0h14m59 0h30M156 473h14m59 0h30"
+    />
+    <path
+      class="wire-pulse"
+      d="M83 93h14m59 0h14m59 0h30M83 220h14m59 0h14m59 0h30M83 347h14m59 0h14m59 0h30M156 473h14m59 0h30"
+    />
+
+    <path
+      class="wire-base"
+      d="M551 129h15V93h15m-15 36v37h15m59-73h14m59 0h14m-87 73h14m59 0h14M551 319h15v-36h15m-15 36v37h15m59-73h14m59 0h14m-87 73h14m59 0h14M551 473h30m59 0h14m59 0h14"
+    />
+    <path
+      class="wire-pulse"
+      d="M551 129h15V93h15m-15 36v37h15m59-73h14m59 0h14m-87 73h14m59 0h14M551 319h15v-36h15m-15 36v37h15m59-73h14m59 0h14m-87 73h14m59 0h14M551 473h30m59 0h14m59 0h14"
+    />
+
+    <path
+      class="wire-base"
+      d="M332.5 122v15h145v-15M404.5 122v83M404.5 271v53M404.5 394v10H344v17M404.5 404H466v17"
+    />
+    <path
+      class="wire-pulse"
+      d="M332.5 122v15h145v-15M404.5 122v83M404.5 271v53M404.5 394v10H344v17M404.5 404H466v17"
+    />
+
+    <!-- Glowing data packets: fixed connector lines with animated traffic -->
+    <g class="data-packets">
+      <!-- Left-side integrations -->
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M83 93H97" dur="0.5s" begin="-0.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M156 93H170" dur="0.5s" begin="-0.55s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.55s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M229 93H259" dur="0.7s" begin="-0.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.7s" begin="-0.8s" repeatCount="indefinite"/>
+      </circle>
+
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M83 220H97" dur="0.5s" begin="-0.65s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.65s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M156 220H170" dur="0.5s" begin="-0.3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.3s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M229 220H259" dur="0.7s" begin="-1.05s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.7s" begin="-1.05s" repeatCount="indefinite"/>
+      </circle>
+
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M83 347H97" dur="0.5s" begin="-0.75s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.75s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M156 347H170" dur="0.5s" begin="-0.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M229 347H259" dur="0.7s" begin="-0.15s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.7s" begin="-0.15s" repeatCount="indefinite"/>
+      </circle>
+
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M156 473H170" dur="0.5s" begin="-0.1s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.1s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M229 473H259" dur="0.7s" begin="-0.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.7s" begin="-0.6s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- Right-side integrations -->
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M551 129H566V93H581" dur="0.95s" begin="-0.25s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="0.95s" begin="-0.25s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M551 129H566V166H581" dur="0.95s" begin="-1.05s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="0.95s" begin="-1.05s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M640 93H654" dur="0.5s" begin="-0.35s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.35s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M713 93H727" dur="0.5s" begin="-0.7s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.7s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M640 166H654" dur="0.5s" begin="-0.15s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.15s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M713 166H727" dur="0.5s" begin="-0.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.5s" repeatCount="indefinite"/>
+      </circle>
+
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M551 319H566V283H581" dur="0.95s" begin="-0.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="0.95s" begin="-0.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M551 319H566V356H581" dur="0.95s" begin="-1.35s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="0.95s" begin="-1.35s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M640 283H654" dur="0.5s" begin="-0.25s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.25s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M713 283H727" dur="0.5s" begin="-0.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M640 356H654" dur="0.5s" begin="-0.45s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.45s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M713 356H727" dur="0.5s" begin="-0.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.8s" repeatCount="indefinite"/>
+      </circle>
+
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M551 473H581" dur="0.7s" begin="-0.9s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.7s" begin="-0.9s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.2">
+        <animateMotion path="M640 473H654" dur="0.5s" begin="-0.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.2">
+        <animateMotion path="M713 473H727" dur="0.5s" begin="-0.55s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.16;0.84;1" dur="0.5s" begin="-0.55s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- Platform tiles to SMEsCloud -->
+      <circle class="data-packet blue" r="3.5">
+        <animateMotion path="M332.5 122V137H404.5V205" dur="1.3s" begin="-0.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="1.3s" begin="-0.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.5">
+        <animateMotion path="M404.5 122V205" dur="0.85s" begin="-0.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="0.85s" begin="-0.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.5">
+        <animateMotion path="M477.5 122V137H404.5V205" dur="1.3s" begin="-0.88s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="1.3s" begin="-0.88s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- SMEsCloud to firewall to Kubernetes namespaces -->
+      <circle class="data-packet" r="3.6">
+        <animateMotion path="M404.5 271V324" dur="0.6s" begin="-0.24s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.14;0.86;1" dur="0.6s" begin="-0.24s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet blue" r="3.6">
+        <animateMotion path="M404.5 394V404H344V421" dur="0.7s" begin="-0.37s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="0.7s" begin="-0.37s" repeatCount="indefinite"/>
+      </circle>
+      <circle class="data-packet" r="3.6">
+        <animateMotion path="M404.5 394V404H466V421" dur="0.7s" begin="-0.88s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="0.7s" begin="-0.88s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+  </g>
+
+  <!-- Section labels -->
+  <g>
+    <text class="section-label" x="24" y="52">Version Control</text>
+    <text class="section-label" x="24" y="179">Container Registries</text>
+    <text class="section-label" x="24" y="306">CDN</text>
+    <text class="section-label" x="97" y="432">CI</text>
+
+    <text class="section-label" x="580" y="52">Languages and Frameworks</text>
+    <text class="section-label" x="580" y="241">Databases and Queues</text>
+    <text class="section-label" x="580" y="432">Observability</text>
+
+    <text class="platform-label" x="332.5" y="52">Services</text>
+    <text class="platform-label" x="404.5" y="52">Jobs</text>
+    <text class="platform-label" x="477.5" y="52">AddOns</text>
+  </g>
+
+  <!-- Left cards -->
+  <g class="card-instance">
+    <use href="#card" x="24" y="64" width="59" height="58"/>
+    <use href="#card" x="97" y="64" width="59" height="58"/>
+    <use href="#card" x="170" y="64" width="59" height="58"/>
+
+    <use href="#card" x="24" y="191" width="59" height="58"/>
+    <use href="#card" x="97" y="191" width="59" height="58"/>
+    <use href="#card" x="170" y="191" width="59" height="58"/>
+
+    <use href="#card" x="24" y="318" width="59" height="58"/>
+    <use href="#card" x="97" y="318" width="59" height="58"/>
+    <use href="#card" x="170" y="318" width="59" height="58"/>
+
+    <use href="#card" x="97" y="444" width="59" height="58"/>
+    <use href="#card" x="170" y="444" width="59" height="58"/>
+  </g>
+
+  <g class="icon icon-on-light">
+    <use href="#icon-github" x="38" y="77" width="32" height="32"/>
+    <use href="#icon-gitlab" x="111" y="77" width="32" height="32"/>
+    <use href="#icon-bitbucket" x="184" y="77" width="32" height="32"/>
+
+    <use href="#icon-docker" x="36" y="205" width="36" height="30"/>
+    <use href="#icon-cloud-box" x="109" y="205" width="34" height="30"/>
+    <use href="#icon-github" x="184" y="204" width="32" height="32"/>
+
+    <use href="#icon-cloud" x="35" y="332" width="36" height="30"/>
+    <use href="#icon-stopwatch" x="110" y="331" width="32" height="32"/>
+    <use href="#icon-wave" x="183" y="332" width="34" height="30"/>
+
+    <use href="#icon-ci" x="109" y="456" width="36" height="34"/>
+    <use href="#icon-circleci" x="184" y="457" width="32" height="32"/>
+  </g>
+
+  <!-- Center platform cards -->
+  <g class="card-instance">
+    <use href="#card" x="303" y="64" width="59" height="58"/>
+    <use href="#card" x="375" y="64" width="59" height="58"/>
+    <use href="#card" x="448" y="64" width="59" height="58"/>
+  </g>
+
+  <g class="icon icon-on-light">
+    <use href="#icon-layers" x="315" y="76" width="34" height="34"/>
+    <use href="#icon-runner" x="388" y="76" width="34" height="34"/>
+    <use href="#icon-puzzle" x="461" y="76" width="34" height="34"/>
+
+    <use href="#icon-smescloud" x="345" y="184" width="120" height="116"/>
+
+    <use href="#icon-firewall" x="342" y="317" width="126" height="79" preserveAspectRatio="xMidYMid meet"/>
+    <use href="#icon-kubernetes-namespaces" x="288" y="410" width="234" height="96"/>
+
+  </g>
+
+  <!-- Right cards -->
+  <g class="card-instance">
+    <use href="#card" x="581" y="64" width="59" height="58"/>
+    <use href="#card" x="654" y="64" width="59" height="58"/>
+    <use href="#card" x="727" y="64" width="59" height="58"/>
+
+    <use href="#card" x="581" y="137" width="59" height="59"/>
+    <use href="#card" x="654" y="137" width="59" height="59"/>
+    <use href="#plusCard" x="727" y="137" width="59" height="59"/>
+
+    <use href="#card" x="581" y="254" width="59" height="58"/>
+    <use href="#card" x="654" y="254" width="59" height="58"/>
+    <use href="#card" x="727" y="254" width="59" height="58"/>
+
+    <use href="#card" x="581" y="327" width="59" height="59"/>
+    <use href="#card" x="654" y="327" width="59" height="59"/>
+    <use href="#plusCard" x="727" y="327" width="59" height="59"/>
+
+    <use href="#card" x="581" y="444" width="59" height="58"/>
+    <use href="#card" x="654" y="444" width="59" height="58"/>
+    <use href="#card" x="727" y="444" width="59" height="58"/>
+  </g>
+
+  <g class="icon icon-on-light">
+    <use href="#icon-node" x="593" y="76" width="34" height="34"/>
+    <use href="#icon-python" x="666" y="76" width="34" height="34"/>
+    <use href="#icon-java" x="739" y="76" width="34" height="34"/>
+
+    <use href="#icon-rust" x="592.5" y="148.5" width="36" height="36"/>
+    <g transform="translate(665 148)">
+      <text x="19" y="23" fill="currentColor" font-size="15" font-style="italic" font-weight="800" text-anchor="middle" font-family="Arial, sans-serif">GO</text>
+      <path d="M2 16h10M5 20h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+
+    <use href="#icon-postgres" x="592.5" y="265" width="36" height="36"/>
+    <use href="#icon-mongo" x="666.5" y="266" width="34" height="34"/>
+    <g transform="translate(732 267)">
+      <text x="19.5" y="20" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="Georgia, serif">MySQL</text>
+      <path d="M27 9c4 .3 5 2.5 5.5 5-1.6-1.1-3-1.7-5.5-1.7" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+
+    <use href="#icon-redis" x="592.5" y="339" width="36" height="34"/>
+    <use href="#icon-rabbit" x="666.5" y="339" width="34" height="34"/>
+
+    <use href="#icon-datadog" x="593.5" y="456" width="34" height="34"/>
+    <use href="#icon-grafana" x="665.5" y="455" width="36" height="36"/>
+    <use href="#icon-bucket" x="739.5" y="456" width="34" height="34"/>
+  </g>
+</svg>

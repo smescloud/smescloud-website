@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1491" height="1055" viewBox="0 0 1491 1055" role="img" aria-labelledby="title desc">
+  <title id="title">Responsibility Model</title>
+  <desc id="desc">Three-column responsibility model showing what SMEsCloud manages, what the customer manages, and shared responsibilities.</desc>
+  <rect width="1491" height="1055" fill="#FFFFFF"/>
+
+  <text x="745.5" y="86" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="78" font-weight="800" fill="#0B1E46">Responsibility Model</text>
+  <text x="745.5" y="132" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="28" font-weight="400" fill="#42577D">What SMEsCloud manages, what the customer manages, and what is shared</text>
+
+  <!-- Cards -->
+  <rect x="24" y="166" width="478" height="829" rx="18" fill="#F7FBFF" stroke="#7DB5FF" stroke-width="1.5"/>
+  <rect x="519" y="166" width="478" height="829" rx="18" fill="#F7FFFE" stroke="#7DD3CB" stroke-width="1.5"/>
+  <rect x="1014" y="166" width="453" height="829" rx="18" fill="#FBFAFF" stroke="#B4A7F5" stroke-width="1.5"/>
+
+  <!-- Left icon -->
+  <circle cx="262" cy="280" r="93" fill="#E9F3FF"/>
+  <path d="M205 289 C191 289 181 279 181 266 C181 253 191 242 204 241 C207 220 225 204 247 204 C269 204 287 220 290 241 C306 241 319 253 319 269 C319 280 313 288 304 293" fill="none" stroke="#2563D9" stroke-width="4"/>
+  <g fill="#DDEBFF" stroke="#2563D9" stroke-width="4">
+    <rect x="205" y="258" width="79" height="28" rx="5"/>
+    <rect x="205" y="289" width="79" height="28" rx="5"/>
+    <rect x="205" y="320" width="79" height="28" rx="5"/>
+  </g>
+  <g fill="#2563D9">
+    <circle cx="219" cy="272" r="4"/><circle cx="219" cy="303" r="4"/><circle cx="219" cy="334" r="4"/>
+    <rect x="229" y="268" width="12" height="5" rx="2.5"/><rect x="229" y="299" width="12" height="5" rx="2.5"/><rect x="229" y="330" width="12" height="5" rx="2.5"/>
+  </g>
+  <g transform="translate(309 320)">
+    <circle r="28" fill="#2563D9"/><circle r="12" fill="#FFFFFF"/>
+    <g fill="#2563D9"><rect x="-6" y="-42" width="12" height="16" rx="2"/><rect x="-6" y="26" width="12" height="16" rx="2"/><rect x="-42" y="-6" width="16" height="12" rx="2"/><rect x="26" y="-6" width="16" height="12" rx="2"/></g>
+  </g>
+
+  <!-- Center icon -->
+  <circle cx="757" cy="280" r="93" fill="#E7FAF8"/>
+  <circle cx="744" cy="244" r="31" fill="none" stroke="#0E938D" stroke-width="4"/>
+  <path d="M690 333 C690 294 714 273 744 273 C771 273 794 291 798 321" fill="none" stroke="#0E938D" stroke-width="4"/>
+  <path d="M744 276 L758 298 L747 329 L733 298 Z" fill="#0E938D"/>
+  <rect x="785" y="291" width="66" height="52" rx="6" fill="#16A39A" stroke="#087D77" stroke-width="3"/>
+  <path d="M805 291 v-10 c0-8 6-14 14-14 c8 0 14 6 14 14 v10" fill="none" stroke="#087D77" stroke-width="3"/>
+  <rect x="812" y="311" width="12" height="10" rx="2" fill="#E8FFFD" stroke="#087D77" stroke-width="2"/>
+
+  <!-- Right icon -->
+  <circle cx="1240" cy="280" r="93" fill="#F0EDFF"/>
+  <g transform="translate(1150 214)" fill="none" stroke="#172554" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 26 L46 41 L31 83 L6 67 Z" fill="#B9C6F5"/>
+    <path d="M158 26 L134 41 L149 83 L174 67 Z" fill="#B9C6F5"/>
+    <path d="M45 43 C58 48 66 44 77 37 C88 29 99 33 108 42"/>
+    <path d="M135 43 C124 50 117 47 108 42"/>
+    <path d="M63 61 L92 86 C100 93 111 92 118 84 L128 72"/>
+    <path d="M68 79 L55 91 C50 96 51 104 56 108 C61 112 68 111 73 106 L83 96"/>
+    <path d="M82 95 L68 109 C63 114 64 122 69 126 C74 130 81 129 86 124 L98 112"/>
+    <path d="M98 111 L87 123 C82 128 83 136 88 140 C93 144 100 143 105 138 L113 130"/>
+    <path d="M114 129 L107 137 C102 142 103 149 108 153 C113 157 120 156 124 151 L132 142"/>
+  </g>
+
+  <!-- Headings -->
+  <text x="262" y="416" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#2563D9">SMEsCloud manages</text>
+  <text x="757" y="416" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="40" font-weight="800" fill="#0E938D">Customer manages</text>
+  <text x="1240" y="416" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="38" font-weight="800" fill="#5A44C6">Shared responsibility</text>
+  <line x1="51" y1="449" x2="474" y2="449" stroke="#7DB5FF" stroke-width="2"/>
+  <line x1="546" y1="449" x2="969" y2="449" stroke="#7DD3CB" stroke-width="2"/>
+  <line x1="1041" y1="449" x2="1440" y2="449" stroke="#B4A7F5" stroke-width="2"/>
+
+  <!-- Checkmark symbol definitions -->
+  <defs>
+    <g id="check-blue"><circle r="14" fill="#2563D9"/><path d="M-6 0 L-1 5 L7 -6" fill="none" stroke="#FFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="check-teal"><circle r="14" fill="#0E938D"/><path d="M-6 0 L-1 5 L7 -6" fill="none" stroke="#FFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="check-purple"><circle r="14" fill="#5A44C6"/><path d="M-6 0 L-1 5 L7 -6" fill="none" stroke="#FFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </defs>
+
+  <!-- Left list -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="22" fill="#101828" font-weight="450">
+    <use href="#check-blue" transform="translate(66 486)"/><text x="101" y="493">Application deployment</text>
+    <use href="#check-blue" transform="translate(66 539)"/><text x="101" y="546">Infrastructure</text>
+    <use href="#check-blue" transform="translate(66 592)"/><text x="101" y="599">HTTPS and domain configuration</text>
+    <use href="#check-blue" transform="translate(66 645)"/><text x="101" y="652">Monitoring</text>
+    <use href="#check-blue" transform="translate(66 698)"/><text x="101" y="705">Standard upgrades where supported</text>
+    <use href="#check-blue" transform="translate(66 751)"/><text x="101" y="758">Infrastructure troubleshooting</text>
+    <use href="#check-blue" transform="translate(66 804)"/><text x="101" y="811">Standard initial application configuration</text>
+    <use href="#check-blue" transform="translate(66 857)"/><text x="101" y="864">Agreed business name/logo configuration</text>
+    <use href="#check-blue" transform="translate(66 910)"/>
+    <text x="101" y="917" font-size="21"><tspan x="101" dy="0">Basic protection plan for persistent</tspan><tspan x="101" dy="28">application data according to the</tspan><tspan x="101" dy="28">selected plan</tspan></text>
+  </g>
+
+  <!-- Center list -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="22" fill="#101828" font-weight="450">
+    <use href="#check-teal" transform="translate(561 486)"/><text x="596" y="493">Business data</text>
+    <use href="#check-teal" transform="translate(561 539)"/><text x="596" y="546">User accounts and permissions</text>
+    <use href="#check-teal" transform="translate(561 592)"/><text x="596" y="599">Business workflows</text>
+    <use href="#check-teal" transform="translate(561 645)"/><text x="596" y="652">Accuracy and legality of entered data</text>
+    <use href="#check-teal" transform="translate(561 698)"/><text x="596" y="705">Data retention requirements</text>
+    <use href="#check-teal" transform="translate(561 751)"/><text x="596" y="758">Legal/compliance use of the application</text>
+    <use href="#check-teal" transform="translate(561 804)"/><text x="596" y="811">Functional acceptance</text>
+    <use href="#check-teal" transform="translate(561 857)"/><text x="596" y="864">Business-process decisions</text>
+    <use href="#check-teal" transform="translate(561 910)"/><text x="596" y="917">User training unless separately included</text>
+  </g>
+
+  <!-- Right list -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="22" fill="#101828" font-weight="450">
+    <use href="#check-purple" transform="translate(1056 486)"/><text x="1091" y="493">Data migration</text>
+    <use href="#check-purple" transform="translate(1056 539)"/><text x="1091" y="546">Major version upgrades</text>
+    <use href="#check-purple" transform="translate(1056 592)"/><text x="1091" y="599">Custom integrations</text>
+    <use href="#check-purple" transform="translate(1056 645)"/><text x="1091" y="652">SSO changes</text>
+    <use href="#check-purple" transform="translate(1056 698)"/><text x="1091" y="705">Recovery validation</text>
+    <use href="#check-purple" transform="translate(1056 751)"/><text x="1091" y="758">Significant application customization</text>
+    <use href="#check-purple" transform="translate(1056 804)"/><text x="1091" y="811">Capacity changes</text>
+  </g>
+</svg>

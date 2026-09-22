@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1320" role="img" aria-labelledby="title desc" preserveAspectRatio="xMidYMid meet">
+  <title id="title">Review, Deploy, Operate workflow</title>
+  <desc id="desc">A responsive three-step vertical workflow for SMEsCloud: Review, Deploy, and Operate.</desc>
+
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4da7ff"/>
+      <stop offset="1" stop-color="#0f6fe8"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#39d9bd"/>
+      <stop offset="1" stop-color="#0ca88f"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b6dff"/>
+      <stop offset="1" stop-color="#5734d5"/>
+    </linearGradient>
+    <linearGradient id="rocketBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9ebff"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d6b7"/>
+      <stop offset="1" stop-color="#08a58d"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#16335c" flood-opacity="0.15"/>
+    </filter>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#16335c" flood-opacity="0.16"/>
+    </filter>
+
+    <style>
+      .card-title{font:700 42px/1.1 Inter,Segoe UI,Arial,sans-serif;fill:#10233f}
+      .card-body{font:400 21px/1.45 Inter,Segoe UI,Arial,sans-serif;fill:#2e4362}
+      .badge{font:700 38px Inter,Segoe UI,Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:middle}
+      .connector{fill:none;stroke-linecap:round;stroke-width:8;stroke-dasharray:10 16;opacity:.55}
+      .flowDot{filter:url(#softShadow)}
+      @keyframes pulse {0%,100%{opacity:.75}50%{opacity:1}}
+      .pulse{animation:pulse 2.2s ease-in-out infinite}
+      @media (prefers-reduced-motion: reduce){.pulse{animation:none}}
+    </style>
+  </defs>
+
+  <!-- transparent background intentionally omitted -->
+
+  <!-- CARD 1 -->
+  <g id="review">
+    <rect x="130" y="40" width="540" height="340" rx="42" fill="#fbfdff" stroke="#bddcff" stroke-width="4"/>
+    <path d="M150 67 C280 44 390 85 510 61 C573 49 622 53 651 72 L651 136 C552 119 479 135 399 119 C294 98 224 104 150 124 Z" fill="#eaf4ff" opacity=".75"/>
+  </g>
+
+  <g class="pulse">
+    <circle cx="150" cy="65" r="52" fill="url(#blue)" stroke="#fff" stroke-width="10"/>
+    <text x="150" y="67" class="badge">1</text>
+  </g>
+
+  <!-- Review icon -->
+  <g transform="translate(274 82)">
+    <rect x="0" y="0" width="180" height="128" rx="18" fill="#fff" stroke="#c8def8" stroke-width="3"/>
+    <path d="M130 0 L180 48 L130 48 Z" fill="#e8f2ff"/>
+    <g fill="url(#blue)">
+      <circle cx="36" cy="38" r="16"/><circle cx="36" cy="72" r="16"/><circle cx="36" cy="106" r="16"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M29 38 l5 5 l10 -12"/><path d="M29 72 l5 5 l10 -12"/><path d="M29 106 l5 5 l10 -12"/>
+    </g>
+    <g stroke="#9bb9df" stroke-width="7" stroke-linecap="round">
+      <path d="M66 36 h58"/><path d="M66 70 h76"/><path d="M66 104 h52"/>
+    </g>
+    <circle cx="162" cy="92" r="46" fill="#d9ebff" stroke="#245aa6" stroke-width="11" opacity=".98"/>
+    <circle cx="162" cy="92" r="29" fill="#fff" opacity=".6"/>
+    <path d="M194 126 L228 166" stroke="#173d78" stroke-width="18" stroke-linecap="round"/>
+  </g>
+
+  <text x="180" y="265" class="card-title">Review</text>
+  <text x="180" y="305" class="card-body">
+    <tspan x="180" dy="0">We assess the application, users, data,</tspan>
+    <tspan x="180" dy="31">resource requirements, deployment region</tspan>
+    <tspan x="180" dy="31">and support needs.</tspan>
+  </text>
+
+  <!-- connector 1 -->
+  <path id="path1" d="M400 378 C400 405 423 416 423 446 C423 469 400 474 400 496" class="connector" stroke="#2c8cf5"/>
+  <circle cx="400" cy="398" r="17" fill="url(#blue)" stroke="#fff" stroke-width="6"/>
+  <path d="M400 390 v16 m-8 -8 l8 8 l8 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle r="9" fill="#57a7ff" class="flowDot">
+    <animateMotion dur="1.7s" repeatCount="indefinite" rotate="auto"><mpath href="#path1"/></animateMotion>
+  </circle>
+
+  <!-- CARD 2 -->
+  <g id="deploy">
+    <rect x="130" y="500" width="540" height="340" rx="42" fill="#fbfffe" stroke="#aee9df" stroke-width="4"/>
+    <path d="M150 527 C274 507 351 545 466 528 C549 516 607 517 651 540 L651 607 C560 586 491 605 414 592 C298 572 228 577 150 592 Z" fill="#e8fbf6" opacity=".82"/>
+  </g>
+
+  <g class="pulse">
+    <circle cx="150" cy="525" r="52" fill="url(#teal)" stroke="#fff" stroke-width="10"/>
+    <text x="150" y="527" class="badge">2</text>
+  </g>
+
+  <!-- Deploy icon -->
+  <g transform="translate(270 542)">
+    <path d="M25 106 C25 76 54 55 84 62 C95 31 128 18 157 32 C175 13 211 18 224 42 C259 37 281 59 281 85 C281 101 273 110 259 116 H47 C34 116 25 113 25 106 Z" fill="#e7f4ff"/>
+    <rect x="68" y="126" width="162" height="38" rx="10" fill="#2b5795"/>
+    <circle cx="183" cy="145" r="6" fill="#34d6b7"/><circle cx="203" cy="145" r="6" fill="#34d6b7"/><circle cx="223" cy="145" r="6" fill="#34d6b7"/>
+    <g transform="translate(92 9) rotate(36 62 70)">
+      <path d="M62 0 C92 27 104 58 104 91 L62 121 L20 91 C20 58 32 27 62 0 Z" fill="url(#rocketBody)" stroke="#3f79c8" stroke-width="3"/>
+      <circle cx="62" cy="50" r="18" fill="#2cd0b3" stroke="#0d8e7b" stroke-width="5"/>
+      <path d="M20 79 L-2 98 L22 103 Z" fill="#2d7eea"/>
+      <path d="M104 79 L126 98 L102 103 Z" fill="#2d7eea"/>
+      <path d="M49 121 C52 143 58 154 62 162 C66 154 72 143 75 121 Z" fill="#ffaf3d"/>
+      <path d="M55 121 C57 136 60 143 62 149 C64 143 67 136 69 121 Z" fill="#ff6f3d"/>
+    </g>
+    <g transform="translate(240 105)">
+      <circle cx="0" cy="0" r="24" fill="#3868a9"/>
+      <circle cx="0" cy="0" r="10" fill="#dff0ff"/>
+      <g stroke="#3868a9" stroke-width="9" stroke-linecap="round">
+        <path d="M0 -37 v10 M0 27 v10 M-37 0 h10 M27 0 h10 M-26 -26 l7 7 M19 19 l7 7 M26 -26 l-7 7 M-19 19 l-7 7"/>
+      </g>
+    </g>
+  </g>
+
+  <text x="180" y="725" class="card-title">Deploy</text>
+  <text x="180" y="765" class="card-body">
+    <tspan x="180" dy="0">We prepare the environment, configure</tspan>
+    <tspan x="180" dy="31">access, deploy the workload and validate</tspan>
+    <tspan x="180" dy="31">the agreed functionality.</tspan>
+  </text>
+
+  <!-- connector 2 -->
+  <path id="path2" d="M400 838 C400 865 423 876 423 906 C423 929 400 934 400 956" class="connector" stroke="#18b99f"/>
+  <circle cx="400" cy="858" r="17" fill="url(#teal)" stroke="#fff" stroke-width="6"/>
+  <path d="M400 850 v16 m-8 -8 l8 8 l8 -8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle r="9" fill="#2bd1b4" class="flowDot">
+    <animateMotion dur="1.7s" begin=".25s" repeatCount="indefinite" rotate="auto"><mpath href="#path2"/></animateMotion>
+  </circle>
+
+  <!-- CARD 3 -->
+  <g id="operate">
+    <rect x="130" y="960" width="540" height="330" rx="42" fill="#fdfcff" stroke="#d5c9ff" stroke-width="4"/>
+    <path d="M150 987 C267 967 359 1002 469 985 C549 972 608 978 651 1000 L651 1058 C555 1040 493 1052 405 1042 C306 1031 224 1036 150 1048 Z" fill="#f1edff" opacity=".88"/>
+  </g>
+
+  <g class="pulse">
+    <circle cx="150" cy="985" r="52" fill="url(#purple)" stroke="#fff" stroke-width="10"/>
+    <text x="150" y="987" class="badge">3</text>
+  </g>
+
+  <!-- Operate icon -->
+  <g transform="translate(262 1000)">
+    <g transform="translate(0 55)">
+      <ellipse cx="36" cy="14" rx="30" ry="11" fill="#365d9b"/>
+      <rect x="6" y="14" width="60" height="52" fill="#365d9b"/>
+      <ellipse cx="36" cy="66" rx="30" ry="11" fill="#274a7c"/>
+      <ellipse cx="36" cy="40" rx="30" ry="11" fill="#2f568f"/>
+      <circle cx="49" cy="40" r="4" fill="#34d6b7"/><circle cx="49" cy="65" r="4" fill="#34d6b7"/>
+    </g>
+    <rect x="80" y="0" width="168" height="115" rx="14" fill="#2d5897"/>
+    <rect x="94" y="14" width="140" height="81" rx="8" fill="#f7fbff"/>
+    <polyline points="106,75 126,55 148,62 170,40 193,49 220,24" fill="none" stroke="#2f82f4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="220" cy="24" r="7" fill="#26c8aa"/>
+    <rect x="153" y="73" width="10" height="15" rx="2" fill="#62a8ff"/>
+    <rect x="172" y="61" width="10" height="27" rx="2" fill="#3d91f3"/>
+    <rect x="191" y="49" width="10" height="39" rx="2" fill="#25c7aa"/>
+    <g transform="translate(76 66)">
+      <path d="M52 0 L94 16 V48 C94 80 74 102 52 112 C30 102 10 80 10 48 V16 Z" fill="url(#shield)" stroke="#fff" stroke-width="6"/>
+      <path d="M34 53 l12 12 l25 -31" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(255 91)">
+      <circle r="20" fill="#486eab"/><circle r="8" fill="#e9f1ff"/>
+      <g stroke="#486eab" stroke-width="8" stroke-linecap="round"><path d="M0 -31 v9 M0 22 v9 M-31 0 h9 M22 0 h9"/></g>
+    </g>
+  </g>
+
+  <text x="180" y="1168" class="card-title">Operate</text>
+  <text x="180" y="1208" class="card-body">
+    <tspan x="180" dy="0">We monitor and maintain the infrastructure,</tspan>
+    <tspan x="180" dy="31">provide platform support and manage changes</tspan>
+    <tspan x="180" dy="31">within the agreed service boundaries.</tspan>
+  </text>
+</svg>
