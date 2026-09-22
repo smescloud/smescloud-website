@@ -26,6 +26,7 @@ const validPayload = {
   preferredContactMethod: 'Email',
   privacyConsent: true,
   honeypot: '',
+  turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
   sourcePage: '/contact',
   referrer: 'https://www.google.com/',
   utmSource: 'google',
@@ -44,6 +45,8 @@ function makeRequest(body: unknown): Request {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })));
   vi.spyOn(console, 'error').mockImplementation(() => {});
   mockedCreate.mockResolvedValue({ thirdPartyId: 10, contactId: 20, projectId: 30, projectRef: 'PROJ2609-0001' });
   mockedEmail.mockResolvedValue(undefined as never);
@@ -59,6 +62,51 @@ describe('POST /api/enquiries', () => {
     const response = await POST(makeRequest({ ...validPayload, formType }));
     expect(response.status).toBe(200);
     expect(mockedCreate).toHaveBeenCalledOnce();
+    expect(mockedCreate.mock.calls[0][0]).not.toHaveProperty('turnstileToken');
+  });
+
+  it('rejects a missing token before Siteverify or Dolibarr', async () => {
+    const response = await POST(makeRequest({ ...validPayload, turnstileToken: '' }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ ok: false, message: 'Please complete the security verification and try again.' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['invalid', '2x0000000000000000000000000000000AA', ['invalid-input-response']],
+    ['expired or duplicate', '3x0000000000000000000000000000000AA', ['timeout-or-duplicate']]
+  ])('rejects an %s token', async (_label, secret, codes) => {
+    process.env.TURNSTILE_SECRET_KEY = secret;
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ success: false, 'error-codes': codes }), { status: 200 }));
+    const response = await POST(makeRequest(validPayload));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ ok: false, message: 'Security verification failed. Please try again.' });
+    expect(String(vi.mocked(fetch).mock.calls[0][1]?.body)).toContain(`secret=${secret}`);
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['timeout', new DOMException('Timed out', 'TimeoutError')],
+    ['network failure', new TypeError('Network unavailable')]
+  ])('fails closed on Siteverify %s', async (_label, error) => {
+    vi.mocked(fetch).mockRejectedValueOnce(error);
+    const response = await POST(makeRequest(validPayload));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ ok: false, message: 'Security verification is temporarily unavailable. Please try again.' });
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it('sends only the secret and token to Siteverify', async () => {
+    await POST(makeRequest(validPayload));
+    expect(fetch).toHaveBeenCalledWith(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      expect.objectContaining({ method: 'POST', signal: expect.any(AbortSignal) })
+    );
+    const options = vi.mocked(fetch).mock.calls[0][1];
+    expect(String(options?.body)).toContain('secret=1x0000000000000000000000000000000AA');
+    expect(String(options?.body)).toContain('response=XXXX.DUMMY.TOKEN.XXXX');
+    expect(String(options?.body)).not.toContain('remoteip');
   });
 
   it('rejects malformed JSON with HTTP 400', async () => {
@@ -73,6 +121,7 @@ describe('POST /api/enquiries', () => {
     });
     const response = await POST(request);
     expect(response.status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
@@ -85,6 +134,7 @@ describe('POST /api/enquiries', () => {
   it('rejects oversized serialized requirements with HTTP 413', async () => {
     const response = await POST(makeRequest({ ...validPayload, requirements: { notes: 'x'.repeat(48 * 1024) } }));
     expect(response.status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
@@ -126,6 +176,7 @@ describe('POST /api/enquiries', () => {
 
     expect(response.status).toBe(400);
     expect(body.ok).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 

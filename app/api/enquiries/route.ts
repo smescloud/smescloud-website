@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createDolibarrEnquiry, type EnquiryFormType, type WebsiteEnquiry } from '../../../lib/dolibarr/enquiries';
 import { sendContactEmail } from '../../../lib/email';
+import { verifyTurnstileToken } from '../../../lib/turnstile';
 
 export const runtime = 'nodejs';
 
@@ -180,6 +181,27 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+  }
+
+  const turnstileToken = asString(data.turnstileToken);
+  if (!turnstileToken) {
+    return NextResponse.json(
+      { ok: false, message: 'Please complete the security verification and try again.' },
+      { status: 400 }
+    );
+  }
+  const verification = await verifyTurnstileToken(turnstileToken);
+  if (verification === 'rejected') {
+    return NextResponse.json(
+      { ok: false, message: 'Security verification failed. Please try again.' },
+      { status: 403 }
+    );
+  }
+  if (verification !== 'success') {
+    return NextResponse.json(
+      { ok: false, message: 'Security verification is temporarily unavailable. Please try again.' },
+      { status: 503 }
+    );
   }
 
   let result;

@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import { WorkloadAssessment } from '../../../components/solutions/workload-assessment';
 
+export const dynamic = 'force-dynamic';
+
 const appRequirements = [
   'Container image',
   'Services and dependencies',
@@ -162,7 +164,7 @@ export default function ManagedApplicationHostingPage() {
         </div>
       </section>
 
-      <WorkloadAssessment />
+      <WorkloadAssessment siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />
 
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -5,6 +5,7 @@ import { Building2, ChevronDown, FileText, Globe2, LayoutGrid, LockKeyhole, Mail
 import { Button } from '../ui/button';
 import { countryNames } from '../../data/countries';
 import { getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
+import { useTurnstile } from './turnstile-widget';
 
 const solutions = ['Managed Business Applications', 'Managed Application Hosting', 'Managed Kubernetes Namespace', 'Not sure / need guidance'];
 const contactMethods = ['Email', 'Phone'];
@@ -26,7 +27,8 @@ function Label({ htmlFor, children, optional = false }: { htmlFor: string; child
 const inputClass = 'h-11 w-full rounded-lg border border-slate-200 bg-white px-3 pl-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100';
 const selectClass = `${inputClass} min-w-0 appearance-none pr-9`;
 
-export function ContactForm() {
+export function ContactForm({ siteKey }: { siteKey: string }) {
+  const security = useTurnstile(siteKey);
   const [formData, setFormData] = useState<FormData>(emptyForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
@@ -40,6 +42,12 @@ export function ContactForm() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (status === 'sending') return;
+    if (!security.token) {
+      setStatus('error');
+      setServerMessage('Please complete the security verification and try again.');
+      return;
+    }
     setStatus('sending');
     setErrors({});
     setServerMessage('');
@@ -56,6 +64,7 @@ export function ContactForm() {
         preferredContactMethod: formData.contactMethod,
         privacyConsent: formData.privacyConsent,
         honeypot: formData.honeypot,
+        turnstileToken: security.token,
         ...getEnquiryMetadata()
       };
       const result = await submitWebsiteEnquiry(payload);
@@ -75,6 +84,8 @@ export function ContactForm() {
     } catch {
       setStatus('error');
       setServerMessage('We couldn’t send your request. Please try again.');
+    } finally {
+      security.reset();
     }
   };
 
@@ -99,7 +110,8 @@ export function ContactForm() {
       <div><Label htmlFor="contactMethod">Preferred contact method</Label><div className="relative"><FieldIcon><Mail className="h-4 w-4" /></FieldIcon><select id="contactMethod" name="contactMethod" value={formData.contactMethod} onChange={(event) => update('contactMethod', event.target.value)} aria-invalid={Boolean(errors.contactMethod)} aria-describedby="contactMethod-error" className={`${selectClass} ${formData.contactMethod ? '' : 'text-slate-400'}`}><option value="">Select a contact method</option>{contactMethods.map((method) => <option key={method}>{method}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /></div><FieldError id="contactMethod-error" message={errors.contactMethod} /></div>
       <div><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input type="checkbox" name="privacyConsent" checked={formData.privacyConsent} onChange={(event) => update('privacyConsent', event.target.checked)} aria-invalid={Boolean(errors.privacyConsent)} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" /> <span>I agree to the <a href="/legal/privacy" className="font-semibold text-brand-600 hover:text-brand-700">privacy policy</a>.</span></label><FieldError id="privacy-error" message={errors.privacyConsent} /></div>
       <input type="text" name="honeypot" value={formData.honeypot} onChange={(event) => update('honeypot', event.target.value)} className="sr-only" autoComplete="off" tabIndex={-1} />
-      <Button className="w-full rounded-full py-3.5" type="submit" disabled={status === 'sending'}><Send className="mr-2 h-4 w-4" />{status === 'sending' ? 'Sending...' : 'Submit request'}</Button>
+      {security.widget}
+      <Button className="w-full rounded-full py-3.5" type="submit" disabled={status === 'sending' || !security.token}><Send className="mr-2 h-4 w-4" />{status === 'sending' ? 'Sending...' : 'Submit request'}</Button>
       <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-slate-400"><LockKeyhole className="h-3 w-3" />Your information is used to review and respond to your request in accordance with our Privacy Policy.</p>
     </form>
   );
