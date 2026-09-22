@@ -527,11 +527,11 @@ export function SolutionStatusBanner({
 // Submit button
 // ---------------------------------------------------------------------------
 
-export function SolutionSubmitButton({ status, label = 'Submit for Review' }: { status: SubmissionState; label?: string }) {
+export function SolutionSubmitButton({ status, label = 'Submit for Review', disabled = false }: { status: SubmissionState; label?: string; disabled?: boolean }) {
   return (
     <button
       type="submit"
-      disabled={status === 'sending'}
+      disabled={disabled || status === 'sending'}
       className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:pointer-events-none disabled:opacity-50"
     >
       {status === 'sending' ? 'Submitting...' : label}

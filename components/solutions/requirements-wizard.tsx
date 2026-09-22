@@ -20,6 +20,7 @@ import {
   validateContactDetails
 } from '../forms/solution-form';
 import { getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
+import { useTurnstile } from '../forms/turnstile-widget';
 import { countryNames } from '../../data/countries';
 
 const steps = ['Business and application', 'Users and access', 'Data and migration', 'Operations and support', 'Contact and review'];
@@ -168,7 +169,8 @@ const emptyRequirements = (): RequirementsData => ({
   noFixedLaunchDate: false
 });
 
-export function RequirementsWizard({ defaultApplication }: { solution: string; defaultApplication?: string | null }) {
+export function RequirementsWizard({ defaultApplication, siteKey }: { solution: string; defaultApplication?: string | null; siteKey: string }) {
+  const security = useTurnstile(siteKey);
   const [step, setStep] = useState(0);
   const [requirements, setRequirements] = useState<RequirementsData>(emptyRequirements());
   const [contact, setContact] = useState<ContactDetails>(emptyContactDetails());
@@ -222,6 +224,12 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
       return;
     }
 
+    if (!security.token) {
+      setStatus('error');
+      setServerMessage('Please complete the security verification and try again.');
+      return;
+    }
+
     setStatus('sending');
     setServerMessage('');
     setReference('');
@@ -238,6 +246,7 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
         message: contact.message,
         privacyConsent,
         honeypot,
+        turnstileToken: security.token,
         requirements: {
           businessType: requirements.businessType,
           otherBusinessType: requirements.businessType === 'Other' ? requirements.otherBusinessType : '',
@@ -288,6 +297,8 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
     } catch {
       setStatus('error');
       setServerMessage('We could not submit your request. Please try again.');
+    } finally {
+      security.reset();
     }
   };
 
@@ -528,6 +539,8 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
         />
       </div>
 
+      {step === steps.length - 1 && <div className="mt-4">{security.widget}</div>}
+
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-between">
         <button
           type="button"
@@ -547,7 +560,7 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
               Next step
             </button>
           ) : (
-            <SolutionSubmitButton status={status} />
+            <SolutionSubmitButton status={status} disabled={!security.token} />
           )}
           <p className="text-xs text-slate-500">Solution: Managed Business Applications</p>
         </div>

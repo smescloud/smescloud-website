@@ -6,7 +6,7 @@ export default function PrivacyPage() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-4xl bg-white p-10 shadow-soft">
           <h1 className="text-4xl font-semibold text-slate-900">Privacy Policy</h1>
-          <p className="mt-2 text-xs text-slate-400">Last updated: 21 September 2026</p>
+          <p className="mt-2 text-xs text-slate-400">Last updated: 22 September 2026</p>
           <div className="mt-8 space-y-8 text-sm leading-7 text-slate-600">
             <p>This Privacy Policy explains what personal information SMEsCloud handles, why, and the choices you have. It applies to the SMEsCloud website, enquiries, customer relationships and the operation of our services.</p>
             <section>
@@ -37,6 +37,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-xl font-semibold text-slate-900">5. Information Collected Automatically</h2>
               <p>Where such logging is actually enabled on our website and infrastructure, we may collect technical logs such as IP address, request metadata such as timestamps and requested pages or endpoints, and browser or device data. We also record cookie and privacy preferences where a choice is offered. Logging practices may differ between the website and the hosting infrastructure.</p>
+              <p>Our public enquiry forms use Cloudflare Turnstile to help prevent spam and abuse. Cloudflare processes technical information needed for this security check. Turnstile is used for security, not advertising or marketing.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">6. Service and Support Information</h2>

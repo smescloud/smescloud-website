@@ -17,6 +17,7 @@ import {
   validateContactDetails
 } from '../forms/solution-form';
 import { getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
+import { useTurnstile } from '../forms/turnstile-widget';
 
 const CPU_OPTIONS = ['1 vCPU', '2 vCPU', '4 vCPU', 'Custom / discuss'];
 const MEMORY_OPTIONS = ['2 GB', '4 GB', '8 GB', '16 GB', 'Custom / discuss'];
@@ -97,7 +98,8 @@ function AddonToggle({ label, type, checked, onToggle }: { label: string; type: 
   );
 }
 
-export function NamespaceRequestForm() {
+export function NamespaceRequestForm({ siteKey }: { siteKey: string }) {
+  const security = useTurnstile(siteKey);
   const [resources, setResources] = useState({ cpu: '1 vCPU', memory: '2 GB', persistentStorage: '20 GB' });
   const [accessMode, setAccessMode] = useState(ACCESS_MODES[0]);
   const [addons, setAddons] = useState({ backup: false, https: false, highAvailability: false });
@@ -129,6 +131,12 @@ export function NamespaceRequestForm() {
       return;
     }
 
+    if (!security.token) {
+      setStatus('error');
+      setServerMessage('Please complete the security verification and try again.');
+      return;
+    }
+
     setStatus('sending');
     setServerMessage('');
     setReference('');
@@ -145,6 +153,7 @@ export function NamespaceRequestForm() {
         message: contact.message,
         privacyConsent,
         honeypot,
+        turnstileToken: security.token,
         requirements: {
           cpu: resources.cpu,
           memory: resources.memory,
@@ -175,6 +184,8 @@ export function NamespaceRequestForm() {
     } catch {
       setStatus('error');
       setServerMessage('We could not submit your request. Please try again.');
+    } finally {
+      security.reset();
     }
   };
 
@@ -342,8 +353,10 @@ export function NamespaceRequestForm() {
           />
         </div>
 
+        <div className="mt-4">{security.widget}</div>
+
         <div className="mt-5 flex justify-end">
-          <SolutionSubmitButton status={status} />
+          <SolutionSubmitButton status={status} disabled={!security.token} />
         </div>
       </div>
     </form>

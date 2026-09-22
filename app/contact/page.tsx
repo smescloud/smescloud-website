@@ -3,6 +3,8 @@ import Image from 'next/image';
 import { Headphones, Rocket, Settings2, type LucideIcon } from 'lucide-react';
 import { ContactForm } from '../../components/forms/contact-form';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Contact SMEsCloud | Talk to Our Team',
   description: 'Tell SMEsCloud about your application, infrastructure or hosting requirements and we will help you identify the right next step.'
@@ -48,7 +50,7 @@ export default function ContactPage() {
         <div className="rounded-2xl bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.09)] sm:p-7">
           <h2 className="text-2xl font-semibold tracking-[-0.04em] text-slate-900">Send us a message</h2>
           <p className="mt-1 text-sm text-slate-500">Fill in the details below and we&apos;ll get back to you soon.</p>
-          <div className="mt-6"><ContactForm /></div>
+          <div className="mt-6"><ContactForm siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} /></div>
         </div>
       </div>
     </div>

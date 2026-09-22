@@ -1,5 +1,7 @@
 import { NamespaceRequestForm } from '../../../components/solutions/namespace-request-form';
 
+export const dynamic = 'force-dynamic';
+
 const customerControls = [
   'Application workloads',
   'Container images',
@@ -270,7 +272,7 @@ export default function ManagedKubernetesNamespacePage() {
             </div>
 
           </div>
-          <NamespaceRequestForm />
+          <NamespaceRequestForm siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />
         </div>
         </div>
       </section>
