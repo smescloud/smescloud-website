@@ -68,6 +68,7 @@ export async function dolibarrRequest<T = unknown>(endpoint: string, options: Do
         DOLAPIKEY: apiKey
       },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: AbortSignal.timeout(10000),
       cache: 'no-store'
     });
   } catch (cause) {

@@ -17,9 +17,9 @@ import {
 import { siteConfig } from '../../../config/site';
 
 type GuidePageProps = {
-  params: {
+  params: Promise<{
     segments: string[];
-  };
+  }>;
 };
 
 const categoryDescriptions: Record<GuideArticle['category'], string> = {
@@ -53,11 +53,12 @@ function articleMetadata(article: GuideArticle): Metadata {
   };
 }
 
-export function generateMetadata({ params }: GuidePageProps): Metadata {
-  const article = findArticle(params.segments);
+export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
+  const { segments } = await params;
+  const article = findArticle(segments);
   if (article) return articleMetadata(article);
 
-  const [category, productPath] = params.segments;
+  const [category, productPath] = segments;
   if (category in CATEGORY_LABELS && !productPath) {
     return categoryMetadata(category as GuideArticle['category']);
   }
@@ -257,8 +258,9 @@ function LandingShell({
   );
 }
 
-export default function GuideRoutePage({ params }: GuidePageProps) {
-  const article = findArticle(params.segments);
+export default async function GuideRoutePage({ params }: GuidePageProps) {
+  const { segments } = await params;
+  const article = findArticle(segments);
   if (article) {
     return (
       <DocsLayout>
@@ -267,7 +269,7 @@ export default function GuideRoutePage({ params }: GuidePageProps) {
     );
   }
 
-  const [category, productPath] = params.segments;
+  const [category, productPath] = segments;
 
   if (category === 'managed-business-applications' && !productPath) {
     return (

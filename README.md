@@ -66,3 +66,12 @@ A logo trimming script can be added later to remove transparent padding while ke
 - Confirm Wise payment URL and manual approval process.
 - Validate accessibility and mobile experience.
 - Verify no internal or sensitive infrastructure details are exposed.
+
+## Cloudflare Operations
+
+Configure the following distributed rate limit at the Cloudflare edge for the enquiry endpoint. Do not replace it with a process-local application counter because the website runs with multiple replicas.
+
+- Expression: `(http.request.uri.path eq "/api/enquiries" and http.request.method eq "POST")`
+- Characteristic: IP
+- Threshold: 5 requests per 10 seconds
+- Action: Block for 10 seconds

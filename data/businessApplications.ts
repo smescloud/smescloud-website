@@ -7,7 +7,7 @@ export type BusinessApplication = {
   functions: string[];
   whatWeConfigure: string[];
   notes: string[];
-  documentationUrl: string;
+  documentationUrl?: string;
   ctaLabel: string;
   ctaValue: string;
 };
@@ -94,7 +94,6 @@ export const businessApplications: BusinessApplication[] = [
       'This service is launching soon and currently does not accept new deployments.',
       'Customers may request details during the requirements review process.'
     ],
-    documentationUrl: 'https://example.com/business-workspace',
     ctaLabel: 'Launching soon',
     ctaValue: ''
   }

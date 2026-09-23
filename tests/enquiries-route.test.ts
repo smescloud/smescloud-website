@@ -45,6 +45,8 @@ function makeRequest(body: unknown): Request {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
+  vi.stubEnv('NODE_ENV', 'test');
   process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })));
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -95,6 +97,29 @@ describe('POST /api/enquiries', () => {
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ ok: false, message: 'Security verification is temporarily unavailable. Please try again.' });
     expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects a successful Siteverify response for an unapproved production hostname', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, hostname: 'attacker.example' }), { status: 200 })
+    );
+
+    const response = await POST(makeRequest(validPayload));
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ ok: false, message: 'Security verification failed. Please try again.' });
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it.each(['smescloud.com', 'www.smescloud.com'])('accepts the production hostname %s', async (hostname) => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ success: true, hostname }), { status: 200 }));
+
+    const response = await POST(makeRequest(validPayload));
+
+    expect(response.status).toBe(200);
+    expect(mockedCreate).toHaveBeenCalledOnce();
   });
 
   it('sends only the secret and token to Siteverify', async () => {
