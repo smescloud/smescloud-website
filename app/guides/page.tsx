@@ -47,6 +47,7 @@ export default function GuidesPage() {
             <Link
               key={option.href}
               href={option.href}
+              prefetch={false}
               className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <span className="block text-base font-semibold text-slate-950">{option.title}</span>

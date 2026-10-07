@@ -143,7 +143,7 @@ export function SolutionInput({
       {error ? (
         <SolutionFieldError id={errorId} message={error} />
       ) : hint ? (
-        <span className="mt-1 block text-[10px] text-slate-400">{hint}</span>
+        <span className="mt-1 block text-[10px] text-slate-500">{hint}</span>
       ) : null}
     </div>
   );
@@ -209,7 +209,7 @@ export function SolutionSelect({
       {error ? (
         <SolutionFieldError id={errorId} message={error} />
       ) : hint ? (
-        <span className="mt-1 block text-[10px] text-slate-400">{hint}</span>
+        <span className="mt-1 block text-[10px] text-slate-500">{hint}</span>
       ) : null}
     </div>
   );
@@ -307,7 +307,7 @@ export function SolutionTextarea({
       {error ? (
         <SolutionFieldError id={errorId} message={error} />
       ) : hint ? (
-        <span className="mt-1 block text-[10px] text-slate-400">{hint}</span>
+        <span className="mt-1 block text-[10px] text-slate-500">{hint}</span>
       ) : null}
     </div>
   );
@@ -342,7 +342,7 @@ export function SolutionCheckbox({
       />
       <span>
         {label}
-        {hint && <span className="block text-[10px] text-slate-400">{hint}</span>}
+        {hint && <span className="block text-[10px] text-slate-500">{hint}</span>}
       </span>
     </label>
   );
@@ -387,7 +387,7 @@ export function SolutionCheckboxGroup({
           );
         })}
       </div>
-      {hint && <span className="mt-1 block text-[10px] text-slate-400">{hint}</span>}
+      {hint && <span className="mt-1 block text-[10px] text-slate-500">{hint}</span>}
     </fieldset>
   );
 }
@@ -411,7 +411,7 @@ export function SolutionToggle({
     <div className="flex items-center justify-between gap-4">
       <div className="text-xs text-slate-700">
         <strong>{label}</strong>
-        {description && <span className="block text-[10px] text-slate-400">{description}</span>}
+        {description && <span className="block text-[10px] text-slate-500">{description}</span>}
       </div>
       <button
         type="button"

@@ -15,7 +15,7 @@ export default function DataProcessingPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">2. Controller and Processor Roles</h2>
-              <p>When you host workloads with SMEsCloud, you, the customer, are generally the data controller for the personal data inside your applications: you decide what data is collected and why. SMEsCloud acts as a data processor, or service provider, for that workload data, processing it on your behalf. For its own website enquiries, billing, business administration and security records, SMEsCloud is the controller, as described in the <Link href="/legal/privacy" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</Link>.</p>
+              <p>When you host workloads with SMEsCloud, you, the customer, are generally the data controller for the personal data inside your applications: you decide what data is collected and why. SMEsCloud acts as a data processor, or service provider, for that workload data, processing it on your behalf. For its own website enquiries, billing, business administration and security records, SMEsCloud is the controller, as described in the <Link href="/legal/privacy" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</Link>.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">3. Processing on Instructions</h2>
@@ -47,7 +47,7 @@ export default function DataProcessingPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">10. Data Return and Deletion</h2>
-              <p>At the termination of a service, you are given a reasonable opportunity to export your data where practical and legally and security-wise permitted, and remaining workload data is deleted after the applicable retention window, as described in the <Link href="/legal/terms" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Terms of Service</Link>.</p>
+              <p>At the termination of a service, you are given a reasonable opportunity to export your data where practical and legally and security-wise permitted, and remaining workload data is deleted after the applicable retention window, as described in the <Link href="/legal/terms" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Terms of Service</Link>.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">11. Customer Responsibilities</h2>

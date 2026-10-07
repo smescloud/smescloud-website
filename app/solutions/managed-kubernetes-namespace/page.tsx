@@ -1,6 +1,18 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
 import { NamespaceRequestForm } from '../../../components/solutions/namespace-request-form';
+import { siteConfig } from '../../../config/site';
 
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: 'Managed Kubernetes Namespace | SMEsCloud',
+  description: 'Get isolated Kubernetes resources with defined capacity, secure access and managed cluster operations without running the underlying cluster.',
+  alternates: { canonical: `${siteConfig.url}/solutions/managed-kubernetes-namespace` },
+  openGraph: {
+    title: 'Managed Kubernetes Namespace | SMEsCloud',
+    description: 'Get isolated Kubernetes resources with defined capacity, secure access and managed cluster operations without running the underlying cluster.',
+    url: `${siteConfig.url}/solutions/managed-kubernetes-namespace`
+  }
+};
 
 const customerControls = [
   'Application workloads',
@@ -28,9 +40,14 @@ const smescloudControls = [
 
 function NamespaceHeroVisual() {
   return (
-    <img
+    <Image
       src="/illustrations/smescloud_mkn_hero_illustration.svg"
       alt="Managed Kubernetes namespace with customer workloads and platform-managed cluster resources"
+      width={1536}
+      height={1024}
+      sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) calc(100vw - 48px), 624px"
+      priority
+      fetchPriority="high"
       className="h-auto w-full"
     />
   );
@@ -132,7 +149,7 @@ function ResponsibilityBoundary() {
 
 export default function ManagedKubernetesNamespacePage() {
   return (
-    <main className="bg-slate-50 text-slate-900">
+    <div className="bg-slate-50 text-slate-900">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(202,138,4,0.08),_transparent_40%)]" />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -272,7 +289,7 @@ export default function ManagedKubernetesNamespacePage() {
             </div>
 
           </div>
-          <NamespaceRequestForm siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />
+          <NamespaceRequestForm />
         </div>
         </div>
       </section>
@@ -356,6 +373,6 @@ export default function ManagedKubernetesNamespacePage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

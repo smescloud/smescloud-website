@@ -1,11 +1,22 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { BusinessApplicationsSelector } from '../../../components/solutions/business-applications-selector';
+import { siteConfig } from '../../../config/site';
 
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: 'Managed Business Applications | SMEsCloud',
+  description: 'Use managed CRM and ERP applications while SMEsCloud handles deployment, infrastructure, HTTPS, monitoring, backups and platform maintenance.',
+  alternates: { canonical: `${siteConfig.url}/solutions/managed-business-applications` },
+  openGraph: {
+    title: 'Managed Business Applications | SMEsCloud',
+    description: 'Use managed CRM and ERP applications while SMEsCloud handles deployment, infrastructure, HTTPS, monitoring, backups and platform maintenance.',
+    url: `${siteConfig.url}/solutions/managed-business-applications`
+  }
+};
 
 export default function ManagedBusinessApplicationsPage() {
   return (
-    <main className="bg-slate-50 text-slate-900">
+    <div className="bg-slate-50 text-slate-900">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.12),_transparent_45%)]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pb-24 lg:pt-20">
@@ -39,17 +50,18 @@ export default function ManagedBusinessApplicationsPage() {
               <Image
                 src="/illustrations/smescloud_mba_hero_illustration.webp"
                 alt="Business dashboard illustration for managed business applications"
-                sizes="(max-width: 1024px) 100vw, 52vw"
+                sizes="(max-width: 639px) calc(100vw - 32px), 544px"
                 className="object-contain"
                 fill
                 priority
+                fetchPriority="high"
               />
             </div>
           </div>
         </div>
       </section>
 
-      <BusinessApplicationsSelector siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />
+      <BusinessApplicationsSelector />
 
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -158,6 +170,6 @@ export default function ManagedBusinessApplicationsPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

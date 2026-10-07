@@ -43,7 +43,7 @@ export default function TermsPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">9. Acceptable Use</h2>
-              <p>All use of the services must comply with the SMEsCloud <Link href="/legal/acceptable-use" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Acceptable Use Policy</Link>, which forms part of these Terms. Serious or repeated violations may lead to suspension or termination as described in these Terms.</p>
+              <p>All use of the services must comply with the SMEsCloud <Link href="/legal/acceptable-use" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Acceptable Use Policy</Link>, which forms part of these Terms. Serious or repeated violations may lead to suspension or termination as described in these Terms.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">10. Domains and Certificates</h2>
@@ -118,7 +118,7 @@ export default function TermsPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">27. Privacy and Data Processing</h2>
-              <p>Personal information is handled as described in the SMEsCloud <Link href="/legal/privacy" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</Link>. How customer workload data is processed is summarized on the <Link href="/legal/data-processing" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Data Processing</Link> page. Where a signed Data Processing Addendum is required for your workloads, one can be requested as described on that page.</p>
+              <p>Personal information is handled as described in the SMEsCloud <Link href="/legal/privacy" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</Link>. How customer workload data is processed is summarized on the <Link href="/legal/data-processing" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Data Processing</Link> page. Where a signed Data Processing Addendum is required for your workloads, one can be requested as described on that page.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">28. Warranties and Service Limitations</h2>

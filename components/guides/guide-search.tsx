@@ -54,6 +54,7 @@ export function GuideSearch({ articles }: { articles: GuideArticle[] }) {
                 <li key={`${article.product}-${article.slug}`}>
                   <Link
                     href={articleHref(article)}
+                    prefetch={false}
                     className="block rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 hover:shadow-sm"
                   >
                     <p className="text-sm font-semibold text-slate-900">{article.title}</p>

@@ -19,6 +19,14 @@ export type EnquirySubmissionResult = {
 /** Shared email format check mirroring the server-side validation. */
 export const ENQUIRY_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** Generate a browser-side id once and reuse it for retries of one submission. */
+export function createEnquirySubmissionId(): string {
+  if (typeof globalThis.crypto?.randomUUID !== 'function') {
+    throw new Error('Secure UUID generation is unavailable in this browser.');
+  }
+  return globalThis.crypto.randomUUID();
+}
+
 /**
  * POST JSON to /api/enquiries and normalize the response.
  *

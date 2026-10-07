@@ -57,7 +57,7 @@ function ProductVisual({ variant }: { variant: 'espocrm' | 'twenty' | 'dolibarr'
   );
 }
 
-export function BusinessApplicationsSelector({ siteKey }: { siteKey: string }) {
+export function BusinessApplicationsSelector() {
   const [selectedApplication, setSelectedApplication] = useState<string | null>(null);
 
   return (
@@ -142,7 +142,7 @@ export function BusinessApplicationsSelector({ siteKey }: { siteKey: string }) {
                 We’ll recommend the right application and operating model.
               </h2>
             </div>
-            <RequirementsWizard solution="mba" defaultApplication={selectedApplication ?? undefined} siteKey={siteKey} />
+            <RequirementsWizard solution="mba" defaultApplication={selectedApplication ?? undefined} />
           </div>
         </div>
       </section>

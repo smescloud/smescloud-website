@@ -87,7 +87,7 @@ export function GuideArticleLayout({ article }: { article: GuideArticle }) {
             <ul className="mt-3 space-y-2">
               {related.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-sm font-medium text-brand-600 hover:text-brand-700">
+                  <Link href={item.href} prefetch={false} className="text-sm font-medium text-brand-600 hover:text-brand-700">
                     {item.article!.title}
                   </Link>
                 </li>
@@ -120,6 +120,7 @@ export function GuideArticleLayout({ article }: { article: GuideArticle }) {
           <p className="mt-1 text-sm leading-6 text-slate-600">If the steps above do not resolve the issue, contact SMEsCloud support.</p>
           <Link
             href="/contact"
+            prefetch={false}
             className="mt-4 inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             Contact Support

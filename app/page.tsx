@@ -23,7 +23,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href="/contact" className="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
+              <Link href="/contact" prefetch={false} className="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                 Request a Deployment Review
               </Link>
               <a href="#solutions" className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
@@ -37,6 +37,8 @@ export default function HomePage() {
                 width={720}
                 height={560}
                 priority
+                fetchPriority="high"
+                sizes="(max-width: 1023px) calc(100vw - 32px), 50vw"
                 className="mx-auto max-h-[620px] object-contain"
               />
             </div>
@@ -99,7 +101,8 @@ export default function HomePage() {
               alt="Understand, Prepare, Operate process illustration"
               width={720}
               height={560}
-            />
+              sizes="(max-width: 1023px) calc(100vw - 64px), 544px"
+              />
           </div>
           <div className="space-y-6">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand-600">HOW IT WORKS</p>
@@ -219,7 +222,7 @@ export default function HomePage() {
         <div className="mx-auto mt-14 max-w-3xl rounded-3xl border border-slate-200 bg-slate-50 p-8 text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand-600">Not sure which solution fits?</p>
           <h2 className="mt-4 text-[1.9rem] font-semibold leading-tight text-slate-900">Tell us what you need to run and we will recommend the most suitable operating model.</h2>
-          <Link href="/contact" className="mt-8 inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-[0.95rem] font-semibold text-white transition hover:bg-brand-700">
+          <Link href="/contact" prefetch={false} className="mt-8 inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-[0.95rem] font-semibold text-white transition hover:bg-brand-700">
             Request a Deployment Review
           </Link>
         </div>

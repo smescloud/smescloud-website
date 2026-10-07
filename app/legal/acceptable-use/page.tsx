@@ -8,7 +8,7 @@ export default function AcceptableUsePage() {
           <h1 className="text-4xl font-semibold text-slate-900">Acceptable Use Policy</h1>
           <p className="mt-2 text-xs text-slate-400">Last updated: 21 September 2026</p>
           <div className="mt-8 space-y-8 text-sm leading-7 text-slate-600">
-            <p>This Acceptable Use Policy defines what is not allowed on SMEsCloud services. It exists to keep the platform lawful, secure and reliable for everyone, and it forms part of the <Link href="/legal/terms" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Terms of Service</Link>.</p>
+            <p>This Acceptable Use Policy defines what is not allowed on SMEsCloud services. It exists to keep the platform lawful, secure and reliable for everyone, and it forms part of the <Link href="/legal/terms" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Terms of Service</Link>.</p>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">1. Purpose</h2>
               <p>This policy sets out prohibited behavior on SMEsCloud services. It focuses on legality, security and the protection of shared infrastructure, and it applies to all customers and their users.</p>

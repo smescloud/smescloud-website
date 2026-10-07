@@ -86,7 +86,7 @@ export default function PrivacyPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">15. Cookies and Similar Technologies</h2>
-              <p>The website may use cookies and similar technologies for essential operation and, where used, preferences or analytics. Details are in our <Link href="/legal/cookies" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Cookie Policy</Link>.</p>
+              <p>The website may use cookies and similar technologies for essential operation and, where used, preferences or analytics. Details are in our <Link href="/legal/cookies" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Cookie Policy</Link>.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">16. Marketing Communications</h2>
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">21. Customer Workload Data</h2>
-              <p>Data that customers place on hosted workloads, for example their own users’ data inside an application, is processed by SMEsCloud only to provide the service and according to the customer’s instructions, as summarized on the <Link href="/legal/data-processing" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Data Processing</Link> page. Customers are responsible for the lawfulness of the workload data they choose to host.</p>
+              <p>Data that customers place on hosted workloads, for example their own users’ data inside an application, is processed by SMEsCloud only to provide the service and according to the customer’s instructions, as summarized on the <Link href="/legal/data-processing" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Data Processing</Link> page. Customers are responsible for the lawfulness of the workload data they choose to host.</p>
             </section>
             <section>
               <h2 className="text-xl font-semibold text-slate-900">22. SMEsCloud as Controller vs Processor</h2>

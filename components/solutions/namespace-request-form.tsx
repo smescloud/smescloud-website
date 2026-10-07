@@ -98,8 +98,8 @@ function AddonToggle({ label, type, checked, onToggle }: { label: string; type: 
   );
 }
 
-export function NamespaceRequestForm({ siteKey }: { siteKey: string }) {
-  const security = useTurnstile(siteKey);
+export function NamespaceRequestForm() {
+  const security = useTurnstile();
   const [resources, setResources] = useState({ cpu: '1 vCPU', memory: '2 GB', persistentStorage: '20 GB' });
   const [accessMode, setAccessMode] = useState(ACCESS_MODES[0]);
   const [addons, setAddons] = useState({ backup: false, https: false, highAvailability: false });

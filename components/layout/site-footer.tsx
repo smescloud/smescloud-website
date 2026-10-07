@@ -30,7 +30,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               {footerLinks.solutions.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="transition hover:text-brand-600">
+                  <Link href={item.href} prefetch={false} className="transition hover:text-brand-600">
                     {item.title}
                   </Link>
                 </li>
@@ -42,7 +42,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               {footerLinks.resources.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="transition hover:text-brand-600">
+                  <Link href={item.href} prefetch={false} className="transition hover:text-brand-600">
                     {item.title}
                   </Link>
                 </li>
@@ -54,7 +54,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               {footerLinks.company.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="transition hover:text-brand-600">
+                  <Link href={item.href} prefetch={false} className="transition hover:text-brand-600">
                     {item.title}
                   </Link>
                 </li>
@@ -66,7 +66,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2 text-sm text-slate-600">
               {footerLinks.legal.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="transition hover:text-brand-600">
+                  <Link href={item.href} prefetch={false} className="transition hover:text-brand-600">
                     {item.title}
                   </Link>
                 </li>

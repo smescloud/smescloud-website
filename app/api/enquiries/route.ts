@@ -1,6 +1,8 @@
 import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createDolibarrEnquiry, type EnquiryFormType, type WebsiteEnquiry } from '../../../lib/dolibarr/enquiries';
+import { DolibarrApiError } from '../../../lib/dolibarr/client';
+import { isValidSubmissionId } from '../../../lib/dolibarr/project-extra-fields';
 import { sendContactEmail } from '../../../lib/email';
 import { verifyTurnstileToken } from '../../../lib/turnstile';
 
@@ -51,7 +53,32 @@ function asRequirements(value: unknown): Record<string, unknown> | undefined {
   return undefined;
 }
 
-function validate(data: RawPayload): { enquiry?: WebsiteEnquiry; errors: Record<string, string> } {
+function safeDolibarrLogDetails(value: unknown, depth = 0): unknown {
+  if (depth > 4) return '[truncated]';
+  const apiKey = process.env.DOLIBARR_API_KEY;
+  if (typeof value === 'string') {
+    const sanitized = apiKey ? value.split(apiKey).join('[redacted]') : value;
+    return sanitized.slice(0, 2000);
+  }
+  if (typeof value === 'number' || typeof value === 'boolean' || value === null) return value;
+  if (Array.isArray(value)) return value.slice(0, 20).map((item) => safeDolibarrLogDetails(item, depth + 1));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .slice(0, 30)
+        .map(([key, item]) => [
+          key,
+          /key|secret|password|token/i.test(key) ? '[redacted]' : safeDolibarrLogDetails(item, depth + 1)
+        ])
+    );
+  }
+  return String(value).slice(0, 2000);
+}
+
+function validate(data: RawPayload): {
+  enquiry?: WebsiteEnquiry;
+  errors: Record<string, string>;
+} {
   const errors: Record<string, string> = {};
 
   // Honeypot: a filled hidden field means spam.
@@ -93,11 +120,20 @@ function validate(data: RawPayload): { enquiry?: WebsiteEnquiry; errors: Record<
   }
   if (data.privacyConsent !== true) errors.privacyConsent = 'You must agree to the privacy policy.';
 
+  const suppliedSubmissionId = asOptionalString(data.submissionId, MAX_LENGTHS.submissionId);
+  if (formType === 'managed-business-applications') {
+    if (!suppliedSubmissionId) {
+      errors.submissionId = 'A submission ID is required.';
+    } else if (!isValidSubmissionId(suppliedSubmissionId)) {
+      errors.submissionId = 'The submission ID is invalid.';
+    }
+  }
+
   if (Object.keys(errors).length > 0) {
     return { errors };
   }
 
-  const submissionId = asOptionalString(data.submissionId, MAX_LENGTHS.submissionId) ?? randomUUID();
+  const submissionId = suppliedSubmissionId ?? randomUUID();
 
   return {
     errors,
@@ -161,7 +197,11 @@ export async function POST(request: Request) {
 
   if (!enquiry) {
     return NextResponse.json(
-      { ok: false, message: errors.honeypot ? 'Spam detected.' : 'Validation failed.', errors },
+      {
+        ok: false,
+        message: errors.honeypot ? 'Spam detected.' : 'Validation failed.',
+        errors
+      },
       { status: 400 }
     );
   }
@@ -169,15 +209,23 @@ export async function POST(request: Request) {
   if (enquiry.requirements) {
     if (Buffer.byteLength(JSON.stringify(enquiry.requirements), 'utf8') > MAX_REQUIREMENTS_BYTES) {
       return NextResponse.json(
-        { ok: false, message: 'The submitted requirements are too large. Please reduce the request or contact SMEsCloud support.' },
+        {
+          ok: false,
+          message: 'The submitted requirements are too large. Please reduce the request or contact SMEsCloud support.'
+        },
         { status: 413 }
       );
     }
-    if (enquiry.formType === 'managed-application-hosting' &&
-        Array.isArray(enquiry.requirements.components) &&
-        enquiry.requirements.components.length > MAX_HOSTING_COMPONENTS) {
+    if (
+      enquiry.formType === 'managed-application-hosting' &&
+      Array.isArray(enquiry.requirements.components) &&
+      enquiry.requirements.components.length > MAX_HOSTING_COMPONENTS
+    ) {
       return NextResponse.json(
-        { ok: false, message: 'Please submit no more than 30 workload components.' },
+        {
+          ok: false,
+          message: 'Please submit no more than 30 workload components.'
+        },
         { status: 400 }
       );
     }
@@ -186,7 +234,10 @@ export async function POST(request: Request) {
   const turnstileToken = asString(data.turnstileToken);
   if (!turnstileToken) {
     return NextResponse.json(
-      { ok: false, message: 'Please complete the security verification and try again.' },
+      {
+        ok: false,
+        message: 'Please complete the security verification and try again.'
+      },
       { status: 400 }
     );
   }
@@ -199,7 +250,10 @@ export async function POST(request: Request) {
   }
   if (verification !== 'success') {
     return NextResponse.json(
-      { ok: false, message: 'Security verification is temporarily unavailable. Please try again.' },
+      {
+        ok: false,
+        message: 'Security verification is temporarily unavailable. Please try again.'
+      },
       { status: 503 }
     );
   }
@@ -209,9 +263,19 @@ export async function POST(request: Request) {
     result = await createDolibarrEnquiry(enquiry);
   } catch (error) {
     // Sanitized: never leak Dolibarr internals (or the API key) to the client.
-    console.error('Dolibarr enquiry failed:', error instanceof Error ? error.message : 'Unknown error');
+    console.error('Dolibarr enquiry failed.', {
+      submissionId: enquiry.submissionId,
+      status: error instanceof DolibarrApiError ? error.status : 0,
+      details:
+        error instanceof DolibarrApiError
+          ? safeDolibarrLogDetails(error.data)
+          : safeDolibarrLogDetails(error instanceof Error ? error.message : error)
+    });
     return NextResponse.json(
-      { ok: false, message: 'We could not submit your request. Please try again.' },
+      {
+        ok: false,
+        message: 'We could not submit your request. Please try again.'
+      },
       { status: 502 }
     );
   }

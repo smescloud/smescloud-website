@@ -9,9 +9,8 @@ export const metadata: Metadata = {
   title: siteConfig.name,
   description: siteConfig.description,
   icons: {
-    icon: '/brand/favicon-64.png',
-    shortcut: '/brand/favicon-64.png',
-    apple: '/brand/apple-touch-icon-180.png'
+    icon: [{ url: '/brand/favicon-64.png', type: 'image/png', sizes: '64x64' }],
+    apple: [{ url: '/brand/apple-touch-icon-180.png', type: 'image/png', sizes: '180x180' }]
   },
   metadataBase: new URL(siteConfig.url),
   openGraph: {

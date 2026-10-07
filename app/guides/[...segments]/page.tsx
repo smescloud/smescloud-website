@@ -103,6 +103,7 @@ function JourneyList({ groups }: { groups: { title: string; articles: GuideArtic
               <li key={`${article.product}-${article.slug}`}>
                 <Link
                   href={articleHref(article)}
+                  prefetch={false}
                   className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 rounded-lg border border-slate-200 bg-white p-4 transition hover:border-brand-200 hover:bg-brand-50/30"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
@@ -133,7 +134,7 @@ function BusinessApplicationsLanding() {
     >
       <div className="mt-8 grid gap-3">
         {products.map((product) => (
-          <Link key={product.key} href={productHref(product)} className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30">
+          <Link key={product.key} href={productHref(product)} prefetch={false} className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30">
             <span className="block text-base font-semibold text-slate-950">{product.name}</span>
             <span className="mt-1 block text-sm leading-6 text-slate-600">{product.tagline}</span>
             <span className="mt-3 block text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">{product.articles.length} guides</span>
@@ -201,14 +202,14 @@ function NamespacesLanding() {
     >
       <div className="mt-8 grid gap-3 md:grid-cols-2">
         {directAccess ? (
-          <Link href={productHref(directAccess)} className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30">
+          <Link href={productHref(directAccess)} prefetch={false} className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30">
             <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">Direct Kubernetes Access</span>
             <span className="mt-2 block text-sm leading-6 text-slate-600">For customers managing workloads directly with kubectl.</span>
             <span className="mt-4 block text-sm font-semibold text-brand-700">Start Direct Access Guides &rarr;</span>
           </Link>
         ) : null}
         {managedGitops ? (
-          <Link href={productHref(managedGitops)} className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30">
+          <Link href={productHref(managedGitops)} prefetch={false} className="rounded-lg border border-slate-200 bg-white p-5 transition hover:border-brand-200 hover:bg-brand-50/30">
             <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">Managed GitOps</span>
             <span className="mt-2 block text-sm leading-6 text-slate-600">For customers deploying approved Kubernetes manifests through Git and ArgoCD.</span>
             <span className="mt-4 block text-sm font-semibold text-brand-700">Start Managed GitOps Guides &rarr;</span>

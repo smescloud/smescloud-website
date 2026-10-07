@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, type KeyboardEvent, useEffect, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import {
   ContactDetailsSection,
   SolutionCheckbox,
@@ -19,21 +19,13 @@ import {
   emptyContactDetails,
   validateContactDetails
 } from '../forms/solution-form';
-import { getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
+import { createEnquirySubmissionId, getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
 import { useTurnstile } from '../forms/turnstile-widget';
 import { countryNames } from '../../data/countries';
 
 const steps = ['Business and application', 'Users and access', 'Data and migration', 'Operations and support', 'Contact and review'];
 
-const BUSINESS_TYPES = [
-  'Solo founder / independent professional',
-  'Small business',
-  'Startup',
-  'Agency / consultancy',
-  'Software / SaaS company',
-  'Non-profit',
-  'Other'
-];
+const BUSINESS_TYPES = ['Solo founder / independent professional', 'Small business', 'Startup', 'Agency / consultancy', 'Software / SaaS company', 'Non-profit', 'Other'];
 
 const INTENDED_APPLICATIONS = ['EspoCRM', 'Twenty CRM', 'Dolibarr ERP/CRM', 'Not sure yet', 'Another application'];
 
@@ -54,12 +46,7 @@ const FEATURE_OPTIONS = [
   'Other'
 ];
 
-const EXISTING_APPLICATION_OPTIONS = [
-  'No, starting fresh',
-  'Yes, currently using another application',
-  'Yes, using the same application elsewhere',
-  'Not sure'
-];
+const EXISTING_APPLICATION_OPTIONS = ['No, starting fresh', 'Yes, currently using another application', 'Yes, using the same application elsewhere', 'Not sure'];
 
 const ACCESS_SCOPE_OPTIONS = ['Single country', 'Multiple countries', 'Global / worldwide', 'Not sure'];
 
@@ -94,7 +81,10 @@ const APPLICATION_ALIASES: Record<string, string> = {
   dolibarr: 'Dolibarr ERP/CRM'
 };
 
-function resolveApplication(name: string): { intendedApplication: string; otherApplication: string } {
+function resolveApplication(name: string): {
+  intendedApplication: string;
+  otherApplication: string;
+} {
   const alias = APPLICATION_ALIASES[name.trim().toLowerCase()];
   if (alias) return { intendedApplication: alias, otherApplication: '' };
   if ((INTENDED_APPLICATIONS as string[]).includes(name)) return { intendedApplication: name, otherApplication: '' };
@@ -169,8 +159,9 @@ const emptyRequirements = (): RequirementsData => ({
   noFixedLaunchDate: false
 });
 
-export function RequirementsWizard({ defaultApplication, siteKey }: { solution: string; defaultApplication?: string | null; siteKey: string }) {
-  const security = useTurnstile(siteKey);
+export function RequirementsWizard({ defaultApplication }: { solution: string; defaultApplication?: string | null }) {
+  const security = useTurnstile();
+  const submissionIdRef = useRef<string | null>(null);
   const [step, setStep] = useState(0);
   const [requirements, setRequirements] = useState<RequirementsData>(emptyRequirements());
   const [contact, setContact] = useState<ContactDetails>(emptyContactDetails());
@@ -203,9 +194,7 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
   const toggleFeature = (feature: string) => {
     setRequirements((current) => ({
       ...current,
-      requiredFeatures: current.requiredFeatures.includes(feature)
-        ? current.requiredFeatures.filter((item) => item !== feature)
-        : [...current.requiredFeatures, feature]
+      requiredFeatures: current.requiredFeatures.includes(feature) ? current.requiredFeatures.filter((item) => item !== feature) : [...current.requiredFeatures, feature]
     }));
   };
 
@@ -235,6 +224,7 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
     setReference('');
 
     try {
+      submissionIdRef.current ??= createEnquirySubmissionId();
       const result = await submitWebsiteEnquiry({
         formType: 'managed-business-applications',
         fullName: contact.fullName,
@@ -247,6 +237,7 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
         privacyConsent,
         honeypot,
         turnstileToken: security.token,
+        submissionId: submissionIdRef.current,
         requirements: {
           businessType: requirements.businessType,
           otherBusinessType: requirements.businessType === 'Other' ? requirements.otherBusinessType : '',
@@ -313,7 +304,10 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
     {
       title: 'Business',
       items: [
-        { label: 'Business type', value: requirements.businessType === 'Other' ? requirements.otherBusinessType || 'Other' : requirements.businessType },
+        {
+          label: 'Business type',
+          value: requirements.businessType === 'Other' ? requirements.otherBusinessType || 'Other' : requirements.businessType
+        },
         { label: 'Working hours', value: requirements.workingHours }
       ]
     },
@@ -325,15 +319,24 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
           value: requirements.intendedApplication === 'Another application' ? requirements.otherApplication || 'Another application' : requirements.intendedApplication
         },
         { label: 'Features', value: requirements.requiredFeatures.join(', ') },
-        { label: 'Existing application', value: requirements.existingApplication },
-        { label: 'Current platform', value: requirements.existingApplication.startsWith('Yes') ? requirements.currentApplication : '' }
+        {
+          label: 'Existing application',
+          value: requirements.existingApplication
+        },
+        {
+          label: 'Current platform',
+          value: requirements.existingApplication.startsWith('Yes') ? requirements.currentApplication : ''
+        }
       ]
     },
     {
       title: 'Users & Access',
       items: [
         { label: 'Users', value: requirements.users },
-        { label: 'Concurrent users', value: requirements.concurrencyUnknown ? 'Not sure' : requirements.concurrentUsers },
+        {
+          label: 'Concurrent users',
+          value: requirements.concurrencyUnknown ? 'Not sure' : requirements.concurrentUsers
+        },
         { label: 'Access', value: requirements.accessScope },
         { label: 'Access countries', value: requirements.accessCountries },
         { label: 'Administrators', value: requirements.administrators },
@@ -345,7 +348,10 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
       items: [
         { label: 'Data volume', value: requirements.dataVolume },
         { label: 'Migration required', value: requirements.migrationRequired },
-        { label: 'Current system', value: requirements.migrationRequired === 'Yes' ? requirements.currentSystem : '' },
+        {
+          label: 'Current system',
+          value: requirements.migrationRequired === 'Yes' ? requirements.currentSystem : ''
+        },
         { label: 'File storage', value: requirements.fileStorage },
         { label: 'Regulated info', value: requirements.regulatedInfo }
       ]
@@ -354,7 +360,10 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
       title: 'Identity & Domain',
       items: [
         { label: 'Domain', value: requirements.domainChoice },
-        { label: 'Domain name', value: requirements.domainChoice === 'Use our existing domain' ? requirements.domainName : '' }
+        {
+          label: 'Domain name',
+          value: requirements.domainChoice === 'Use our existing domain' ? requirements.domainName : ''
+        }
       ]
     },
     {
@@ -364,7 +373,10 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
         { label: 'Recovery', value: requirements.recoveryExpectation },
         { label: 'Onboarding', value: requirements.onboarding },
         { label: 'Support level', value: requirements.supportLevel },
-        { label: 'Launch date', value: requirements.noFixedLaunchDate ? 'No fixed date yet' : requirements.launchDate }
+        {
+          label: 'Launch date',
+          value: requirements.noFixedLaunchDate ? 'No fixed date yet' : requirements.launchDate
+        }
       ]
     },
     {
@@ -380,12 +392,7 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
   ];
 
   return (
-    <form
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6"
-      onSubmit={handleSubmit}
-      onKeyDown={handleKeyDown}
-      noValidate
-    >
+    <form className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6" onSubmit={handleSubmit} onKeyDown={handleKeyDown} noValidate>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-600">Requirements wizard</p>
         <p className="text-xs text-slate-500">
@@ -401,7 +408,14 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
             {requirements.businessType === 'Other' && (
               <SolutionInput id={id('otherBusinessType')} label="Other business type" value={requirements.otherBusinessType} onChange={(v) => setReq('otherBusinessType', v)} placeholder="Describe your business type" />
             )}
-            <SolutionSelect id={id('intendedApplication')} label="Intended application" value={requirements.intendedApplication} options={INTENDED_APPLICATIONS} placeholder="Select an application" onChange={(v) => setReq('intendedApplication', v)} />
+            <SolutionSelect
+              id={id('intendedApplication')}
+              label="Intended application"
+              value={requirements.intendedApplication}
+              options={INTENDED_APPLICATIONS}
+              placeholder="Select an application"
+              onChange={(v) => setReq('intendedApplication', v)}
+            />
             {requirements.intendedApplication === 'Another application' && (
               <SolutionInput id={id('otherApplication')} label="Application name" value={requirements.otherApplication} onChange={(v) => setReq('otherApplication', v)} placeholder="e.g. SuiteCRM, Odoo" />
             )}
@@ -416,7 +430,17 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
 
         {step === 1 && (
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-            <SolutionInput id={id('users')} label="Number of users" type="number" inputMode="numeric" min={1} value={requirements.users} onChange={(v) => setReq('users', v)} placeholder="10" hint="Approximate total number of people who will use the application" />
+            <SolutionInput
+              id={id('users')}
+              label="Number of users"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={requirements.users}
+              onChange={(v) => setReq('users', v)}
+              placeholder="10"
+              hint="Approximate total number of people who will use the application"
+            />
             <div>
               <SolutionInput
                 id={id('concurrentUsers')}
@@ -439,13 +463,28 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
             )}
             <SolutionSelect id={id('workingHours')} label="Working hours" value={requirements.workingHours} options={WORKING_HOURS_OPTIONS} placeholder="Select working hours" onChange={(v) => setReq('workingHours', v)} />
             <SolutionSelect id={id('administrators')} label="Administrators" value={requirements.administrators} options={ADMINISTRATOR_OPTIONS} placeholder="Select administrator count" onChange={(v) => setReq('administrators', v)} />
-            <SolutionSelect id={id('sso')} label="Single Sign-On (SSO)" value={requirements.sso} options={SSO_OPTIONS} placeholder="Select SSO preference" hint="SSO availability may depend on the application's license" onChange={(v) => setReq('sso', v)} />
+            <SolutionSelect
+              id={id('sso')}
+              label="Single Sign-On (SSO)"
+              value={requirements.sso}
+              options={SSO_OPTIONS}
+              placeholder="Select SSO preference"
+              hint="SSO availability may depend on the application's license"
+              onChange={(v) => setReq('sso', v)}
+            />
           </div>
         )}
 
         {step === 2 && (
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-            <SolutionSelect id={id('existingApplication')} label="Existing application" value={requirements.existingApplication} options={EXISTING_APPLICATION_OPTIONS} placeholder="Select one" onChange={(v) => setReq('existingApplication', v)} />
+            <SolutionSelect
+              id={id('existingApplication')}
+              label="Existing application"
+              value={requirements.existingApplication}
+              options={EXISTING_APPLICATION_OPTIONS}
+              placeholder="Select one"
+              onChange={(v) => setReq('existingApplication', v)}
+            />
             {requirements.existingApplication.startsWith('Yes') && (
               <SolutionInput id={id('currentApplication')} label="Current application / platform" value={requirements.currentApplication} onChange={(v) => setReq('currentApplication', v)} placeholder="e.g. spreadsheets, Salesforce" />
             )}
@@ -454,7 +493,14 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
             {requirements.migrationRequired === 'Yes' && (
               <>
                 <SolutionInput id={id('currentSystem')} label="Current system" value={requirements.currentSystem} onChange={(v) => setReq('currentSystem', v)} placeholder="e.g. self-hosted Dolibarr" />
-                <SolutionSelect id={id('migrationDataSize')} label="Approximate data size" value={requirements.migrationDataSize} options={DATA_VOLUME_OPTIONS} placeholder="Select data size" onChange={(v) => setReq('migrationDataSize', v)} />
+                <SolutionSelect
+                  id={id('migrationDataSize')}
+                  label="Approximate data size"
+                  value={requirements.migrationDataSize}
+                  options={DATA_VOLUME_OPTIONS}
+                  placeholder="Select data size"
+                  onChange={(v) => setReq('migrationDataSize', v)}
+                />
                 <div className="sm:col-span-2">
                   <SolutionTextarea id={id('migrationNotes')} label="Migration notes" optional value={requirements.migrationNotes} onChange={(v) => setReq('migrationNotes', v)} placeholder="Anything we should know about the migration?" />
                 </div>
@@ -488,17 +534,18 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
               hint="Final scope is subject to review."
               onChange={(v) => setReq('backupRetention', v)}
             />
-            <SolutionSelect id={id('recoveryExpectation')} label="Recovery expectation" value={requirements.recoveryExpectation} options={RECOVERY_OPTIONS} placeholder="Select recovery expectation" onChange={(v) => setReq('recoveryExpectation', v)} />
+            <SolutionSelect
+              id={id('recoveryExpectation')}
+              label="Recovery expectation"
+              value={requirements.recoveryExpectation}
+              options={RECOVERY_OPTIONS}
+              placeholder="Select recovery expectation"
+              onChange={(v) => setReq('recoveryExpectation', v)}
+            />
             <SolutionSelect id={id('onboarding')} label="Onboarding" value={requirements.onboarding} options={ONBOARDING_OPTIONS} placeholder="Select onboarding preference" onChange={(v) => setReq('onboarding', v)} />
             <SolutionSelect id={id('supportLevel')} label="Support level" value={requirements.supportLevel} options={SUPPORT_LEVEL_OPTIONS} placeholder="Select support level" onChange={(v) => setReq('supportLevel', v)} />
             <div>
-              <SolutionInput
-                id={id('launchDate')}
-                label="Preferred launch date"
-                type="date"
-                value={requirements.launchDate}
-                onChange={(v) => setReq('launchDate', v)}
-              />
+              <SolutionInput id={id('launchDate')} label="Preferred launch date" type="date" value={requirements.launchDate} onChange={(v) => setReq('launchDate', v)} />
               <div className="mt-2">
                 <SolutionCheckbox id={id('noFixedLaunchDate')} label="No fixed date yet" checked={requirements.noFixedLaunchDate} onChange={(checked) => setReq('noFixedLaunchDate', checked)} />
               </div>
@@ -518,7 +565,10 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
                   checked={privacyConsent}
                   onChange={(checked) => {
                     setPrivacyConsent(checked);
-                    setErrors((current) => ({ ...current, privacyConsent: '' }));
+                    setErrors((current) => ({
+                      ...current,
+                      privacyConsent: ''
+                    }));
                   }}
                   error={errors.privacyConsent}
                 />
@@ -531,12 +581,7 @@ export function RequirementsWizard({ defaultApplication, siteKey }: { solution: 
       <SolutionHoneypot value={honeypot} onChange={setHoneypot} />
 
       <div className="mt-6">
-        <SolutionStatusBanner
-          status={status}
-          errorMessage={serverMessage}
-          successMessage="Thanks. Your request has been received."
-          reference={reference}
-        />
+        <SolutionStatusBanner status={status} errorMessage={serverMessage} successMessage="Thanks. Your request has been received." reference={reference} />
       </div>
 
       {step === steps.length - 1 && <div className="mt-4">{security.widget}</div>}

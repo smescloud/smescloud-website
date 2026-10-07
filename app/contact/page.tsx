@@ -2,12 +2,17 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Headphones, Rocket, Settings2, type LucideIcon } from 'lucide-react';
 import { ContactForm } from '../../components/forms/contact-form';
-
-export const dynamic = 'force-dynamic';
+import { siteConfig } from '../../config/site';
 
 export const metadata: Metadata = {
   title: 'Contact SMEsCloud | Talk to Our Team',
-  description: 'Tell SMEsCloud about your application, infrastructure or hosting requirements and we will help you identify the right next step.'
+  description: 'Tell SMEsCloud about your application, infrastructure or hosting requirements and we will help you identify the right next step.',
+  alternates: { canonical: `${siteConfig.url}/contact` },
+  openGraph: {
+    title: 'Contact SMEsCloud | Talk to Our Team',
+    description: 'Tell SMEsCloud about your application, infrastructure or hosting requirements and we will help you identify the right next step.',
+    url: `${siteConfig.url}/contact`
+  }
 };
 
 const processItems: [LucideIcon, string, string, string][] = [
@@ -43,14 +48,14 @@ export default function ContactPage() {
 
           <div className="relative mt-10 h-56 w-full sm:h-64 lg:h-56">
             <div className="absolute inset-x-[-3rem] bottom-0 h-36 rounded-[50%] bg-brand-100/60" />
-            <Image src="/illustrations/contact-support-illustration.svg" alt="Customer support specialist helping from a laptop beside a plant" fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-contain object-bottom" />
+            <Image src="/illustrations/contact-support-illustration.svg" alt="Customer support specialist helping from a laptop beside a plant" width={560} height={410} sizes="(max-width: 1023px) calc(100vw - 32px), 384px" priority fetchPriority="high" className="h-full w-full object-contain object-bottom" />
           </div>
         </div>
 
         <div className="rounded-2xl bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.09)] sm:p-7">
           <h2 className="text-2xl font-semibold tracking-[-0.04em] text-slate-900">Send us a message</h2>
           <p className="mt-1 text-sm text-slate-500">Fill in the details below and we&apos;ll get back to you soon.</p>
-          <div className="mt-6"><ContactForm siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} /></div>
+          <div className="mt-6"><ContactForm /></div>
         </div>
       </div>
     </div>

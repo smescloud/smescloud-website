@@ -85,6 +85,7 @@ function GuideSearchBox({
                 <li key={result.href}>
                   <Link
                     href={result.href}
+                    prefetch={false}
                     onClick={onNavigate}
                     className="block px-3 py-2.5 text-left transition hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
                   >
@@ -166,7 +167,7 @@ function SidebarItem({
 
   return (
     <li>
-      <Link href={item.href ?? '#'} onClick={onNavigate} className={linkClass} aria-current={isActive ? 'page' : undefined}>
+      <Link href={item.href ?? '#'} prefetch={false} onClick={onNavigate} className={linkClass} aria-current={isActive ? 'page' : undefined}>
         <span className="min-w-0 truncate">{item.title}</span>
       </Link>
     </li>
@@ -208,8 +209,8 @@ function SidebarContents({
       <nav aria-label="Guide navigation" className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
         <div className="space-y-6">
           {sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="px-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{section.title}</h2>
+            <section key={section.title} aria-label={section.title}>
+              <p className="px-3 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{section.title}</p>
               <ul className="mt-2 space-y-1">
                 {section.items.map((item) => (
                   <SidebarItem

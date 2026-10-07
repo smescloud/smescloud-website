@@ -1,7 +1,18 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { WorkloadAssessment } from '../../../components/solutions/workload-assessment';
+import { siteConfig } from '../../../config/site';
 
-export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: 'Managed Application Hosting | SMEsCloud',
+  description: 'Run your containerized application on managed production infrastructure with deployment, networking, monitoring and platform operations handled by SMEsCloud.',
+  alternates: { canonical: `${siteConfig.url}/solutions/managed-application-hosting` },
+  openGraph: {
+    title: 'Managed Application Hosting | SMEsCloud',
+    description: 'Run your containerized application on managed production infrastructure with deployment, networking, monitoring and platform operations handled by SMEsCloud.',
+    url: `${siteConfig.url}/solutions/managed-application-hosting`
+  }
+};
 
 const appRequirements = [
   'Container image',
@@ -45,9 +56,10 @@ function HeroDiagram() {
         src="/illustrations/smescloud-mah-hero-illustration.webp"
         alt="Managed application hosting illustration"
         fill
-        sizes="(max-width: 1024px) 100vw, 50vw"
+        sizes="(max-width: 639px) calc(100vw - 32px), 544px"
         className="object-contain"
         priority
+        fetchPriority="high"
       />
     </div>
   );
@@ -85,7 +97,7 @@ function ResponsibilityDiagram() {
 
 export default function ManagedApplicationHostingPage() {
   return (
-    <main className="bg-slate-50 text-slate-900">
+    <div className="bg-slate-50 text-slate-900">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.12),_transparent_45%)]" />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
@@ -164,7 +176,7 @@ export default function ManagedApplicationHostingPage() {
         </div>
       </section>
 
-      <WorkloadAssessment siteKey={process.env.TURNSTILE_SITE_KEY ?? ''} />
+      <WorkloadAssessment />
 
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -242,6 +254,6 @@ export default function ManagedApplicationHostingPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

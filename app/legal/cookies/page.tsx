@@ -8,7 +8,7 @@ export default function CookiePolicyPage() {
           <h1 className="text-4xl font-semibold text-slate-900">Cookie Policy</h1>
           <p className="mt-2 text-xs text-slate-400">Last updated: 22 September 2026</p>
           <div className="mt-8 space-y-8 text-sm leading-7 text-slate-600">
-            <p>This Cookie Policy explains the browser storage used by the SMEsCloud website. It should be read with our <Link href="/legal/privacy" className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</Link>.</p>
+            <p>This Cookie Policy explains the browser storage used by the SMEsCloud website. It should be read with our <Link href="/legal/privacy" prefetch={false} className="text-brand-600 underline underline-offset-2 hover:text-brand-700">Privacy Policy</Link>.</p>
 
             <section>
               <h2 className="text-xl font-semibold text-slate-900">1. Current Cookie and Tracking Status</h2>

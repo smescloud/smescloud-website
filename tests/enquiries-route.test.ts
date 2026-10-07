@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '../app/api/enquiries/route';
 import { createDolibarrEnquiry } from '../lib/dolibarr/enquiries';
+import { DolibarrApiError } from '../lib/dolibarr/client';
 import { sendContactEmail } from '../lib/email';
 
 vi.mock('../lib/dolibarr/enquiries', () => ({
@@ -32,7 +33,8 @@ const validPayload = {
   utmSource: 'google',
   utmMedium: 'cpc',
   utmCampaign: 'launch',
-  utmContent: 'ad-a'
+  utmContent: 'ad-a',
+  submissionId: '550e8400-e29b-41d4-a716-446655440000'
 };
 
 function makeRequest(body: unknown): Request {
@@ -50,27 +52,33 @@ beforeEach(() => {
   process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })));
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  mockedCreate.mockResolvedValue({ thirdPartyId: 10, contactId: 20, projectId: 30, projectRef: 'PROJ2609-0001' });
+  mockedCreate.mockResolvedValue({
+    thirdPartyId: 10,
+    contactId: 20,
+    projectId: 30,
+    projectRef: 'PROJ2609-0001'
+  });
   mockedEmail.mockResolvedValue(undefined as never);
 });
 
 describe('POST /api/enquiries', () => {
-  it.each([
-    'contact',
-    'managed-business-applications',
-    'managed-application-hosting',
-    'managed-kubernetes-namespace'
-  ])('accepts a normal %s submission', async (formType) => {
-    const response = await POST(makeRequest({ ...validPayload, formType }));
-    expect(response.status).toBe(200);
-    expect(mockedCreate).toHaveBeenCalledOnce();
-    expect(mockedCreate.mock.calls[0][0]).not.toHaveProperty('turnstileToken');
-  });
+  it.each(['contact', 'managed-business-applications', 'managed-application-hosting', 'managed-kubernetes-namespace'])(
+    'accepts a normal %s submission',
+    async (formType) => {
+      const response = await POST(makeRequest({ ...validPayload, formType }));
+      expect(response.status).toBe(200);
+      expect(mockedCreate).toHaveBeenCalledOnce();
+      expect(mockedCreate.mock.calls[0][0]).not.toHaveProperty('turnstileToken');
+    }
+  );
 
   it('rejects a missing token before Siteverify or Dolibarr', async () => {
     const response = await POST(makeRequest({ ...validPayload, turnstileToken: '' }));
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ ok: false, message: 'Please complete the security verification and try again.' });
+    expect(await response.json()).toEqual({
+      ok: false,
+      message: 'Please complete the security verification and try again.'
+    });
     expect(fetch).not.toHaveBeenCalled();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
@@ -80,10 +88,17 @@ describe('POST /api/enquiries', () => {
     ['expired or duplicate', '3x0000000000000000000000000000000AA', ['timeout-or-duplicate']]
   ])('rejects an %s token', async (_label, secret, codes) => {
     process.env.TURNSTILE_SECRET_KEY = secret;
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ success: false, 'error-codes': codes }), { status: 200 }));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, 'error-codes': codes }), {
+        status: 200
+      })
+    );
     const response = await POST(makeRequest(validPayload));
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ ok: false, message: 'Security verification failed. Please try again.' });
+    expect(await response.json()).toEqual({
+      ok: false,
+      message: 'Security verification failed. Please try again.'
+    });
     expect(String(vi.mocked(fetch).mock.calls[0][1]?.body)).toContain(`secret=${secret}`);
     expect(mockedCreate).not.toHaveBeenCalled();
   });
@@ -95,7 +110,10 @@ describe('POST /api/enquiries', () => {
     vi.mocked(fetch).mockRejectedValueOnce(error);
     const response = await POST(makeRequest(validPayload));
     expect(response.status).toBe(503);
-    expect(await response.json()).toEqual({ ok: false, message: 'Security verification is temporarily unavailable. Please try again.' });
+    expect(await response.json()).toEqual({
+      ok: false,
+      message: 'Security verification is temporarily unavailable. Please try again.'
+    });
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
@@ -108,13 +126,20 @@ describe('POST /api/enquiries', () => {
     const response = await POST(makeRequest(validPayload));
 
     expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ ok: false, message: 'Security verification failed. Please try again.' });
+    expect(await response.json()).toEqual({
+      ok: false,
+      message: 'Security verification failed. Please try again.'
+    });
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
   it.each(['smescloud.com', 'www.smescloud.com'])('accepts the production hostname %s', async (hostname) => {
     vi.stubEnv('NODE_ENV', 'production');
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ success: true, hostname }), { status: 200 }));
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, hostname }), {
+        status: 200
+      })
+    );
 
     const response = await POST(makeRequest(validPayload));
 
@@ -126,7 +151,10 @@ describe('POST /api/enquiries', () => {
     await POST(makeRequest(validPayload));
     expect(fetch).toHaveBeenCalledWith(
       'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      expect.objectContaining({ method: 'POST', signal: expect.any(AbortSignal) })
+      expect.objectContaining({
+        method: 'POST',
+        signal: expect.any(AbortSignal)
+      })
     );
     const options = vi.mocked(fetch).mock.calls[0][1];
     expect(String(options?.body)).toContain('secret=1x0000000000000000000000000000000AA');
@@ -135,14 +163,21 @@ describe('POST /api/enquiries', () => {
   });
 
   it('rejects malformed JSON with HTTP 400', async () => {
-    const response = await POST(new Request('http://localhost/api/enquiries', { method: 'POST', body: '{broken' }));
+    const response = await POST(
+      new Request('http://localhost/api/enquiries', {
+        method: 'POST',
+        body: '{broken'
+      })
+    );
     expect(response.status).toBe(400);
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
   it('rejects a declared oversized request without reading its body', async () => {
     const request = new Request('http://localhost/api/enquiries', {
-      method: 'POST', headers: { 'Content-Length': String(64 * 1024 + 1) }, body: '{}'
+      method: 'POST',
+      headers: { 'Content-Length': String(64 * 1024 + 1) },
+      body: '{}'
     });
     const response = await POST(request);
     expect(response.status).toBe(413);
@@ -157,18 +192,29 @@ describe('POST /api/enquiries', () => {
   });
 
   it('rejects oversized serialized requirements with HTTP 413', async () => {
-    const response = await POST(makeRequest({ ...validPayload, requirements: { notes: 'x'.repeat(48 * 1024) } }));
+    const response = await POST(
+      makeRequest({
+        ...validPayload,
+        requirements: { notes: 'x'.repeat(48 * 1024) }
+      })
+    );
     expect(response.status).toBe(413);
     expect(fetch).not.toHaveBeenCalled();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
   it('rejects more than 30 managed hosting components with HTTP 400', async () => {
-    const response = await POST(makeRequest({
-      ...validPayload,
-      formType: 'managed-application-hosting',
-      requirements: { components: Array.from({ length: 31 }, (_, index) => ({ name: `Component ${index}` })) }
-    }));
+    const response = await POST(
+      makeRequest({
+        ...validPayload,
+        formType: 'managed-application-hosting',
+        requirements: {
+          components: Array.from({ length: 31 }, (_, index) => ({
+            name: `Component ${index}`
+          }))
+        }
+      })
+    );
     expect(response.status).toBe(400);
     expect(mockedCreate).not.toHaveBeenCalled();
   });
@@ -180,6 +226,22 @@ describe('POST /api/enquiries', () => {
     expect(response.status).toBe(400);
     expect(body.ok).toBe(false);
     expect(body.errors.email).toBeTruthy();
+    expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it('requires a valid website-generated UUID for Managed Business Applications', async () => {
+    const response = await POST(
+      makeRequest({
+        ...validPayload,
+        formType: 'managed-business-applications',
+        submissionId: 'retry-1'
+      })
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.errors.submissionId).toBeTruthy();
+    expect(fetch).not.toHaveBeenCalled();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
@@ -206,14 +268,31 @@ describe('POST /api/enquiries', () => {
   });
 
   it('returns HTTP 502 with a sanitized message when Dolibarr fails', async () => {
-    mockedCreate.mockRejectedValue(new Error('Dolibarr connection refused'));
+    process.env.DOLIBARR_API_KEY = 'super-secret-key';
+    mockedCreate.mockRejectedValue(
+      new DolibarrApiError(409, {
+        message: 'duplicate super-secret-key',
+        DOLAPIKEY: 'super-secret-key'
+      })
+    );
 
     const response = await POST(makeRequest(validPayload));
     const body = await response.json();
 
     expect(response.status).toBe(502);
-    expect(body).toEqual({ ok: false, message: 'We could not submit your request. Please try again.' });
+    expect(body).toEqual({
+      ok: false,
+      message: 'We could not submit your request. Please try again.'
+    });
     expect(mockedEmail).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith(
+      'Dolibarr enquiry failed.',
+      expect.objectContaining({
+        submissionId: validPayload.submissionId,
+        status: 409
+      })
+    );
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('super-secret-key');
   });
 
   it('returns the Dolibarr reference on success', async () => {

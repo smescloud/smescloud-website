@@ -85,6 +85,7 @@ export function CookieNotice() {
           </button>
           <Link
             href="/legal/cookies"
+            prefetch={false}
             className="rounded-full border border-slate-200 px-5 py-2 text-center text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             Cookie Policy
