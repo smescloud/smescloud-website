@@ -80,7 +80,6 @@ function NavDropdown({ item }: { item: { title: string; items: { title: string; 
             <Link
               key={sub.title}
               href={sub.href}
-              prefetch={false}
               onClick={() => setOpen(false)}
               className="block rounded-2xl px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
             >
@@ -126,7 +125,6 @@ export function SiteHeader() {
               <Link
                 key={item.title}
                 href={item.href}
-                prefetch={item.href === '/' ? undefined : false}
                 className="text-lg font-semibold text-slate-700 transition hover:text-brand-600"
               >
                 {item.title}
@@ -160,7 +158,6 @@ export function SiteHeader() {
                       <Link
                         key={sub.title}
                         href={sub.href}
-                        prefetch={false}
                         onClick={() => setOpen(false)}
                         className="block rounded-2xl px-3 py-2 text-sm text-slate-700 hover:bg-white"
                       >
@@ -173,7 +170,6 @@ export function SiteHeader() {
                 <Link
                   key={item.title}
                   href={item.href}
-                  prefetch={item.href === '/' ? undefined : false}
                   onClick={() => setOpen(false)}
                   className="block rounded-3xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >

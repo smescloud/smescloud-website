@@ -67,7 +67,7 @@ function HeroDiagram() {
 
 function ApplicationSpecDiagram() {
   return (
-    <div className="relative mx-auto w-full max-w-[44rem] overflow-hidden lg:h-[44rem]">
+    <div className="relative mx-auto aspect-[4/5] w-full max-w-[44rem] overflow-hidden lg:aspect-auto lg:h-[44rem]">
       <Image
         src="/illustrations/start_your_application.webp"
         alt="Diagram showing an application connected to managed infrastructure"

@@ -16,7 +16,6 @@ export function SolutionCard({ title, description, question, microLabel, href, c
   return (
     <Link
       href={href}
-      prefetch={false}
       className="group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_65px_rgba(15,23,42,0.13)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 sm:p-8"
     >
       <div className="mb-7 flex h-40 items-center justify-center overflow-hidden rounded-2xl bg-surface-50 p-4 sm:h-44">
