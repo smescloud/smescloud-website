@@ -192,8 +192,8 @@ function SidebarContents({
   searchId: string;
 }) {
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="border-b border-slate-200 px-5 py-5">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="shrink-0 border-b border-slate-200 px-5 py-5">
         <div className="flex items-center gap-2 text-slate-900">
           <BookOpen aria-hidden="true" className="h-5 w-5 text-brand-600" />
           <div>
@@ -206,7 +206,7 @@ function SidebarContents({
         </div>
       </div>
 
-      <nav aria-label="Guide navigation" className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+      <nav aria-label="Guide navigation" className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-5">
         <div className="space-y-6">
           {sections.map((section) => (
             <section key={section.title} aria-label={section.title}>
@@ -282,7 +282,7 @@ export function DocsSidebar({
         </button>
       </div>
 
-      <aside className="sticky top-[111px] hidden h-[calc(100vh-111px)] border-r border-slate-200 bg-slate-50 lg:block">
+      <aside className="sticky top-[111px] hidden h-[calc(100vh-111px)] h-[calc(100dvh-111px)] self-start overflow-hidden border-r border-slate-200 bg-slate-50 lg:flex">
         <SidebarContents
           sections={sections}
           searchIndex={searchIndex}
@@ -301,8 +301,8 @@ export function DocsSidebar({
             aria-label="Close guide navigation"
             onClick={() => setDrawerOpen(false)}
           />
-          <div className="absolute inset-y-0 left-0 flex w-[min(88vw,340px)] flex-col border-r border-slate-200 bg-slate-50 shadow-2xl">
-            <div className="flex items-center justify-end border-b border-slate-200 px-4 py-3">
+          <div className="absolute inset-y-0 left-0 flex min-h-0 w-[min(88vw,340px)] flex-col overflow-hidden border-r border-slate-200 bg-slate-50 shadow-2xl">
+            <div className="flex shrink-0 items-center justify-end border-b border-slate-200 px-4 py-3">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}

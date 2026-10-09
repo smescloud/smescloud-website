@@ -14,7 +14,7 @@ export function GuideBreadcrumbs({ items }: { items: Crumb[] }) {
               </span>
             )}
             {item.href && index < items.length - 1 ? (
-              <Link href={item.href} className="transition hover:text-brand-600">
+              <Link href={item.href} prefetch={false} className="transition hover:text-brand-600">
                 {item.label}
               </Link>
             ) : (

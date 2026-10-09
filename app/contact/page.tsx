@@ -26,7 +26,7 @@ export default function ContactPage() {
     <div className="relative isolate overflow-x-hidden bg-slate-50 py-10 sm:py-16">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_rgba(96,165,250,0.14),_transparent_35%)]" />
       <div className="relative mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:px-8">
-        <div className="flex h-full flex-col justify-between py-4 lg:py-10">
+        <div className="py-4 lg:self-start lg:py-0">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-teal-600">CONTACT US</p>
             <h1 className="mt-4 max-w-sm text-4xl font-semibold leading-[1.08] tracking-[-0.06em] text-slate-900 sm:text-5xl">
@@ -46,9 +46,21 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="relative mt-10 h-56 w-full sm:h-64 lg:h-56">
-            <div className="absolute inset-x-[-3rem] bottom-0 h-36 rounded-[50%] bg-brand-100/60" />
-            <Image src="/illustrations/contact-support-illustration.svg" alt="Customer support specialist helping from a laptop beside a plant" width={560} height={410} sizes="(max-width: 1023px) calc(100vw - 32px), 384px" priority fetchPriority="high" className="h-full w-full object-contain object-bottom" />
+          <div className="relative mt-6 w-full">
+            <p className="absolute right-1 top-2 z-10 rounded-2xl border border-brand-200 bg-white/95 px-4 py-2.5 text-sm font-semibold text-brand-700 shadow-soft backdrop-blur-sm">
+              Need any Help ??
+              <span aria-hidden="true" className="absolute -bottom-2 right-8 h-4 w-4 rotate-45 border-b border-r border-brand-200 bg-white" />
+            </p>
+            <Image
+              src="/illustrations/contact-reception-welcome.webp"
+              alt="SMEsCloud representative welcoming customers at a reception desk"
+              width={1200}
+              height={800}
+              sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) calc(100vw - 48px), 437px"
+              priority
+              fetchPriority="high"
+              className="h-auto w-full"
+            />
           </div>
         </div>
 
