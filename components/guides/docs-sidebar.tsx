@@ -125,7 +125,7 @@ function SidebarItem({
   const isActive = item.href === pathname;
   const childActive = hasChildren && item.children!.some((child) => itemContainsPath(child, pathname));
   const linkClass = [
-    'group flex min-h-9 w-full items-center gap-2 rounded-lg py-2 pr-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+    'group flex min-h-9 w-full items-center gap-2 rounded-lg py-2 pr-2 text-left text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500',
     depth === 0 ? 'pl-3' : 'pl-6',
     isActive
       ? 'bg-brand-50 font-semibold text-brand-700 shadow-[inset_3px_0_0_#386cff]'
@@ -146,7 +146,10 @@ function SidebarItem({
             className={linkClass}
           >
             <span className="min-w-0 flex-1 truncate">{item.title}</span>
-            <ChevronRight aria-hidden="true" className={`h-4 w-4 shrink-0 text-slate-500 transition ${isOpen ? 'rotate-90' : ''}`} />
+            <ChevronRight
+              aria-hidden="true"
+              className={`h-4 w-4 shrink-0 text-slate-500 motion-safe:transition-transform motion-safe:duration-200 ${isOpen ? 'rotate-90' : ''}`}
+            />
           </button>
         <ul id={panelId} className={`mt-1 space-y-1 ${isOpen ? 'block' : 'hidden'}`}>
           {item.children!.map((child) => (
@@ -240,12 +243,23 @@ export function DocsSidebar({
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [userOpenIds, setUserOpenIds] = useState<Set<string>>(new Set());
+  const [openOverrides, setOpenOverrides] = useState<Map<string, boolean>>(new Map());
   const routeOpenIds = useMemo(
     () => new Set(sections.flatMap((section) => activeParentIds(section.items, pathname))),
     [pathname, sections]
   );
-  const openIds = useMemo(() => new Set([...routeOpenIds, ...userOpenIds]), [routeOpenIds, userOpenIds]);
+  const openIds = useMemo(() => {
+    const next = new Set(routeOpenIds);
+    openOverrides.forEach((isOpen, id) => {
+      if (isOpen) next.add(id);
+      else next.delete(id);
+    });
+    return next;
+  }, [openOverrides, routeOpenIds]);
+
+  useEffect(() => {
+    setOpenOverrides(new Map());
+  }, [pathname]);
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -257,13 +271,9 @@ export function DocsSidebar({
   }, []);
 
   function toggleItem(id: string) {
-    setUserOpenIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
+    setOpenOverrides((current) => {
+      const next = new Map(current);
+      next.set(id, !openIds.has(id));
       return next;
     });
   }

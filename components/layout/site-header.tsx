@@ -99,20 +99,20 @@ export function SiteHeader() {
   return (
     <header className="border-b border-slate-200 bg-white sticky top-0 z-40">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center text-slate-900">
+        <Link href="/" className="flex min-w-0 items-center text-slate-900">
           <Image
             src="/brand/smescloud-logo-256.webp"
             alt="SMEsCloud logo"
             width={78}
             height={78}
-            className="h-[78px] w-[78px] shrink-0 object-contain"
+            className="h-14 w-14 shrink-0 object-contain sm:h-[78px] sm:w-[78px]"
             style={{ marginRight: '-4px' }}
           />
           <div className="flex flex-col justify-center leading-none">
-            <span className="text-[34px] font-black leading-[0.8] tracking-[-0.08em] text-slate-900" style={{ letterSpacing: '-0.02em' }}>
+            <span className="text-[26px] font-black leading-[0.8] tracking-[-0.08em] text-slate-900 sm:text-[34px]" style={{ letterSpacing: '-0.02em' }}>
               S<span style={{ marginRight: '0.04em' }}>M</span>E<span style={{ marginRight: '0.04em' }}>s</span>C<span style={{ marginRight: '0.04em' }}>l</span>oud
             </span>
-            <span className="mt-1 block w-[300px] max-w-full text-left text-[9px] font-black uppercase tracking-[0.24em] text-slate-500" style={{ minWidth: '300px' }}>
+            <span className="mt-1 block w-auto max-w-full text-left text-[8px] font-black uppercase tracking-[0.2em] text-slate-500 sm:w-[300px] sm:text-[9px] sm:tracking-[0.24em]">
               Built for small teams
             </span>
           </div>

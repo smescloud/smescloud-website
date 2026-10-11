@@ -1,8 +1,55 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { FileCheck2, GitBranch, Headphones, Layers, UsersRound, type LucideIcon } from 'lucide-react';
 import { Section } from '../components/ui/section';
 import { SolutionCard } from '../components/solutions/solution-card';
 import { solutions } from '../data/solutions';
+
+type ValueCard = {
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  accent: string;
+  hover: string;
+};
+
+const valueCards: ValueCard[] = [
+  {
+    title: 'Predictable plans',
+    description: 'Defined infrastructure capacity and service scope are combined into a clear monthly plan.',
+    icon: FileCheck2,
+    accent: 'border-violet-200 bg-violet-50 text-violet-600',
+    hover: 'hover:border-violet-300 hover:bg-violet-50/50'
+  },
+  {
+    title: 'One accountable operating layer',
+    description: 'SMEsCloud handles deployment infrastructure, HTTPS, monitoring, storage integration and platform operations.',
+    icon: Layers,
+    accent: 'border-emerald-200 bg-emerald-50 text-emerald-600',
+    hover: 'hover:border-emerald-300 hover:bg-emerald-50/50'
+  },
+  {
+    title: 'Built for smaller teams',
+    description: 'Designed for businesses, agencies and developers that need production discipline without building an internal cloud operations team.',
+    icon: UsersRound,
+    accent: 'border-orange-200 bg-orange-50 text-orange-600',
+    hover: 'hover:border-orange-300 hover:bg-orange-50/50'
+  },
+  {
+    title: 'Clear service boundaries',
+    description: 'Every plan explains what SMEsCloud manages, what the customer manages and what requires additional agreement.',
+    icon: GitBranch,
+    accent: 'border-sky-200 bg-sky-50 text-sky-600',
+    hover: 'hover:border-sky-300 hover:bg-sky-50/50'
+  },
+  {
+    title: 'Practical human support',
+    description: 'Customers can discuss their application and operational requirements with someone who understands the platform.',
+    icon: Headphones,
+    accent: 'border-indigo-200 bg-indigo-50 text-indigo-600',
+    hover: 'hover:border-indigo-300 hover:bg-indigo-50/50'
+  }
+];
 
 export default function HomePage() {
   return (
@@ -82,27 +129,36 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="mx-auto mt-12 max-w-6xl">
-          <Image
-            src="/illustrations/smescloud-why-choose.svg"
-            alt="Five card illustration showing why SMEsCloud is simpler for smaller teams"
-            width={1260}
-            height={420}
-            className="mx-auto w-full h-auto"
-          />
+        <div className="mx-auto mt-12 grid max-w-7xl gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {valueCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <article
+                key={card.title}
+                className={`group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-soft motion-safe:transition-[transform,box-shadow,border-color,background-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(15,23,42,0.12)] ${card.hover}`}
+              >
+                <span className={`flex h-14 w-14 items-center justify-center rounded-2xl border ${card.accent}`}>
+                  <Icon aria-hidden="true" className="h-7 w-7" />
+                </span>
+                <h3 className="mt-6 text-lg font-semibold leading-6 text-slate-900 group-hover:text-slate-950">{card.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-700 group-hover:text-slate-800">{card.description}</p>
+              </article>
+            );
+          })}
         </div>
       </Section>
 
       <Section className="bg-slate-50">
         <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-[2rem] bg-white p-8 shadow-soft">
+          <div className="flex items-center justify-center">
             <Image
-              src="/illustrations/understand-prepare-operate.webp"
+              src="/illustrations/understand-prepare-operate-transparent.webp"
               alt="Understand, Prepare, Operate process illustration"
-              width={720}
-              height={560}
+              width={1122}
+              height={1402}
               sizes="(max-width: 1023px) calc(100vw - 64px), 544px"
-              />
+              className="h-auto w-full"
+            />
           </div>
           <div className="space-y-6">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand-600">HOW IT WORKS</p>
@@ -145,7 +201,7 @@ export default function HomePage() {
 
       <Section className="bg-white">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="grid items-stretch gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
             <div className="text-left">
               <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-brand-600 sm:text-[13px]">OPERATIONAL CLARITY</p>
 
@@ -192,16 +248,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex min-h-0 justify-end lg:pt-20">
-              <div className="relative h-full min-h-0 w-full max-w-[620px] overflow-hidden bg-transparent">
-                <Image
-                  src="/illustrations/smescloud_opsclarity_trust.webp"
-                  alt="Operational clarity diagram showing resources, responsibilities, protection and deployment location"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 45vw"
-                  className="object-contain object-center"
-                />
-              </div>
+            <div className="flex justify-center lg:justify-end">
+              <Image
+                src="/illustrations/smescloud_opsclarity_trust.webp"
+                alt="Operational clarity diagram showing resources, responsibilities, protection and deployment location"
+                width={1024}
+                height={1536}
+                sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) calc(100vw - 48px), 520px"
+                className="h-auto w-full max-w-[520px]"
+              />
             </div>
           </div>
         </div>

@@ -83,7 +83,15 @@ export function getGuideNavSections(): GuideNavSection[] {
           title: 'Overview',
           href: '/guides/managed-application-hosting'
         },
-        ...(hosting?.articles.map(articleItem) ?? [])
+        ...(hosting
+          ? [
+              {
+                id: '/guides/managed-application-hosting:topics',
+                title: 'Managed Application Hosting topics',
+                children: hosting.articles.map(articleItem)
+              }
+            ]
+          : [])
       ]
     },
     {
@@ -94,35 +102,45 @@ export function getGuideNavSections(): GuideNavSection[] {
           title: 'Overview',
           href: '/guides/managed-kubernetes-namespaces'
         },
-        ...(namespaces?.articles.map(articleItem) ?? []),
-        ...(directAccess
+        ...(namespaces
           ? [
               {
-                id: `${productHref(directAccess.category, directAccess.path)}:group`,
-                title: directAccess.name,
+                id: '/guides/managed-kubernetes-namespaces:topics',
+                title: 'Managed Kubernetes Namespace topics',
                 children: [
-                  {
-                    id: productHref(directAccess.category, directAccess.path),
-                    title: 'Overview',
-                    href: productHref(directAccess.category, directAccess.path)
-                  },
-                  ...directAccess.articles.map(articleItem)
-                ]
-              }
-            ]
-          : []),
-        ...(managedGitops
-          ? [
-              {
-                id: `${productHref(managedGitops.category, managedGitops.path)}:group`,
-                title: managedGitops.name,
-                children: [
-                  {
-                    id: productHref(managedGitops.category, managedGitops.path),
-                    title: 'Overview',
-                    href: productHref(managedGitops.category, managedGitops.path)
-                  },
-                  ...managedGitops.articles.map(articleItem)
+                  ...namespaces.articles.map(articleItem),
+                  ...(directAccess
+                    ? [
+                        {
+                          id: `${productHref(directAccess.category, directAccess.path)}:group`,
+                          title: directAccess.name,
+                          children: [
+                            {
+                              id: productHref(directAccess.category, directAccess.path),
+                              title: 'Overview',
+                              href: productHref(directAccess.category, directAccess.path)
+                            },
+                            ...directAccess.articles.map(articleItem)
+                          ]
+                        }
+                      ]
+                    : []),
+                  ...(managedGitops
+                    ? [
+                        {
+                          id: `${productHref(managedGitops.category, managedGitops.path)}:group`,
+                          title: managedGitops.name,
+                          children: [
+                            {
+                              id: productHref(managedGitops.category, managedGitops.path),
+                              title: 'Overview',
+                              href: productHref(managedGitops.category, managedGitops.path)
+                            },
+                            ...managedGitops.articles.map(articleItem)
+                          ]
+                        }
+                      ]
+                    : [])
                 ]
               }
             ]
