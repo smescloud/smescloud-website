@@ -1,8 +1,9 @@
 import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createDolibarrEnquiry, type EnquiryFormType, type WebsiteEnquiry } from '../../../lib/dolibarr/enquiries';
-import { DolibarrApiError } from '../../../lib/dolibarr/client';
 import { isValidSubmissionId } from '../../../lib/dolibarr/project-extra-fields';
+import { validateServiceRequirements } from '../../../lib/enquiry-validation';
+import { errorCategory, logSubmissionEvent } from '../../../lib/submission-log';
 import { sendContactEmail } from '../../../lib/email';
 import { verifyTurnstileToken } from '../../../lib/turnstile';
 
@@ -14,11 +15,11 @@ const FORM_TYPES: EnquiryFormType[] = [
   'managed-application-hosting',
   'managed-kubernetes-namespace'
 ];
+const SERVICE_FORM_TYPES: EnquiryFormType[] = FORM_TYPES.filter((formType) => formType !== 'contact');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_REQUEST_BYTES = 64 * 1024;
 const MAX_REQUIREMENTS_BYTES = 48 * 1024;
-const MAX_HOSTING_COMPONENTS = 30;
 
 const MAX_LENGTHS = {
   fullName: 120,
@@ -53,29 +54,7 @@ function asRequirements(value: unknown): Record<string, unknown> | undefined {
   return undefined;
 }
 
-function safeDolibarrLogDetails(value: unknown, depth = 0): unknown {
-  if (depth > 4) return '[truncated]';
-  const apiKey = process.env.DOLIBARR_API_KEY;
-  if (typeof value === 'string') {
-    const sanitized = apiKey ? value.split(apiKey).join('[redacted]') : value;
-    return sanitized.slice(0, 2000);
-  }
-  if (typeof value === 'number' || typeof value === 'boolean' || value === null) return value;
-  if (Array.isArray(value)) return value.slice(0, 20).map((item) => safeDolibarrLogDetails(item, depth + 1));
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>)
-        .slice(0, 30)
-        .map(([key, item]) => [
-          key,
-          /key|secret|password|token/i.test(key) ? '[redacted]' : safeDolibarrLogDetails(item, depth + 1)
-        ])
-    );
-  }
-  return String(value).slice(0, 2000);
-}
-
-function validate(data: RawPayload): {
+function validate(data: RawPayload, generatedSubmissionId: string): {
   enquiry?: WebsiteEnquiry;
   errors: Record<string, string>;
 } {
@@ -121,7 +100,7 @@ function validate(data: RawPayload): {
   if (data.privacyConsent !== true) errors.privacyConsent = 'You must agree to the privacy policy.';
 
   const suppliedSubmissionId = asOptionalString(data.submissionId, MAX_LENGTHS.submissionId);
-  if (formType === 'managed-business-applications') {
+  if (SERVICE_FORM_TYPES.includes(formType)) {
     if (!suppliedSubmissionId) {
       errors.submissionId = 'A submission ID is required.';
     } else if (!isValidSubmissionId(suppliedSubmissionId)) {
@@ -129,11 +108,14 @@ function validate(data: RawPayload): {
     }
   }
 
+  const requirementsResult = validateServiceRequirements(formType, data.requirements);
+  Object.assign(errors, requirementsResult.errors);
+
   if (Object.keys(errors).length > 0) {
     return { errors };
   }
 
-  const submissionId = suppliedSubmissionId ?? randomUUID();
+  const submissionId = suppliedSubmissionId ?? generatedSubmissionId;
 
   return {
     errors,
@@ -147,7 +129,7 @@ function validate(data: RawPayload): {
       phone,
       preferredContactMethod,
       message,
-      requirements: asRequirements(data.requirements),
+      requirements: requirementsResult.requirements ?? asRequirements(data.requirements),
       sourcePage: asOptionalString(data.sourcePage, MAX_LENGTHS.sourcePage),
       referrer: asOptionalString(data.referrer, MAX_LENGTHS.referrer),
       utmSource: asOptionalString(data.utmSource, MAX_LENGTHS.utm),
@@ -193,9 +175,37 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: 'Invalid request body.' }, { status: 400 });
   }
 
-  const { enquiry, errors } = validate(data);
+  const trackingSubmissionId = asOptionalString(data.submissionId, MAX_LENGTHS.submissionId) ?? randomUUID();
+  const rawFormType = asOptionalString(data.formType, 100) ?? 'contact';
+  logSubmissionEvent('info', 'submission_received', {
+    submissionId: trackingSubmissionId,
+    formType: rawFormType
+  });
+
+  const rawRequirements = asRequirements(data.requirements);
+  if (rawRequirements && Buffer.byteLength(JSON.stringify(rawRequirements), 'utf8') > MAX_REQUIREMENTS_BYTES) {
+    logSubmissionEvent('warn', 'submission_failed', {
+      submissionId: trackingSubmissionId,
+      formType: rawFormType,
+      errorCategory: 'requirements_too_large'
+    });
+    return NextResponse.json(
+      {
+        ok: false,
+        message: 'The submitted requirements are too large. Please reduce the request or contact SMEsCloud support.'
+      },
+      { status: 413 }
+    );
+  }
+
+  const { enquiry, errors } = validate(data, trackingSubmissionId);
 
   if (!enquiry) {
+    logSubmissionEvent('warn', 'submission_failed', {
+      submissionId: trackingSubmissionId,
+      formType: rawFormType,
+      errorCategory: errors.honeypot ? 'spam' : 'validation'
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -206,33 +216,18 @@ export async function POST(request: Request) {
     );
   }
 
-  if (enquiry.requirements) {
-    if (Buffer.byteLength(JSON.stringify(enquiry.requirements), 'utf8') > MAX_REQUIREMENTS_BYTES) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message: 'The submitted requirements are too large. Please reduce the request or contact SMEsCloud support.'
-        },
-        { status: 413 }
-      );
-    }
-    if (
-      enquiry.formType === 'managed-application-hosting' &&
-      Array.isArray(enquiry.requirements.components) &&
-      enquiry.requirements.components.length > MAX_HOSTING_COMPONENTS
-    ) {
-      return NextResponse.json(
-        {
-          ok: false,
-          message: 'Please submit no more than 30 workload components.'
-        },
-        { status: 400 }
-      );
-    }
-  }
+  logSubmissionEvent('info', 'submission_validated', {
+    submissionId: enquiry.submissionId,
+    formType: enquiry.formType
+  });
 
   const turnstileToken = asString(data.turnstileToken);
   if (!turnstileToken) {
+    logSubmissionEvent('warn', 'submission_failed', {
+      submissionId: enquiry.submissionId,
+      formType: enquiry.formType,
+      errorCategory: 'turnstile_missing'
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -243,12 +238,22 @@ export async function POST(request: Request) {
   }
   const verification = await verifyTurnstileToken(turnstileToken);
   if (verification === 'rejected') {
+    logSubmissionEvent('warn', 'submission_failed', {
+      submissionId: enquiry.submissionId,
+      formType: enquiry.formType,
+      errorCategory: 'turnstile_rejected'
+    });
     return NextResponse.json(
       { ok: false, message: 'Security verification failed. Please try again.' },
       { status: 403 }
     );
   }
   if (verification !== 'success') {
+    logSubmissionEvent('error', 'submission_failed', {
+      submissionId: enquiry.submissionId,
+      formType: enquiry.formType,
+      errorCategory: 'turnstile_unavailable'
+    });
     return NextResponse.json(
       {
         ok: false,
@@ -262,15 +267,7 @@ export async function POST(request: Request) {
   try {
     result = await createDolibarrEnquiry(enquiry);
   } catch (error) {
-    // Sanitized: never leak Dolibarr internals (or the API key) to the client.
-    console.error('Dolibarr enquiry failed.', {
-      submissionId: enquiry.submissionId,
-      status: error instanceof DolibarrApiError ? error.status : 0,
-      details:
-        error instanceof DolibarrApiError
-          ? safeDolibarrLogDetails(error.data)
-          : safeDolibarrLogDetails(error instanceof Error ? error.message : error)
-    });
+    // The Dolibarr flow emits submission_failed with safe project context.
     return NextResponse.json(
       {
         ok: false,
@@ -280,12 +277,25 @@ export async function POST(request: Request) {
     );
   }
 
+  logSubmissionEvent('info', 'submission_completed', {
+    submissionId: enquiry.submissionId,
+    formType: enquiry.formType,
+    projectId: result.projectId,
+    projectRef: result.projectRef
+  });
+
   // Email is a secondary notification only — the enquiry is safely stored in
   // Dolibarr, so an SMTP failure must not fail the customer submission.
   try {
     await sendContactEmail(enquiry, result.projectRef);
   } catch (error) {
-    console.error('Enquiry notification email failed:', error instanceof Error ? error.message : 'Unknown error');
+    logSubmissionEvent('error', 'submission_notification_failed', {
+      submissionId: enquiry.submissionId,
+      formType: enquiry.formType,
+      projectId: result.projectId,
+      projectRef: result.projectRef,
+      errorCategory: errorCategory(error)
+    });
   }
 
   return NextResponse.json({

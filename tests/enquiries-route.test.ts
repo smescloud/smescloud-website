@@ -51,6 +51,8 @@ beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'test');
   process.env.TURNSTILE_SECRET_KEY = '1x0000000000000000000000000000000AA';
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })));
+  vi.spyOn(console, 'info').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
   mockedCreate.mockResolvedValue({
     thirdPartyId: 10,
@@ -65,7 +67,12 @@ describe('POST /api/enquiries', () => {
   it.each(['contact', 'managed-business-applications', 'managed-application-hosting', 'managed-kubernetes-namespace'])(
     'accepts a normal %s submission',
     async (formType) => {
-      const response = await POST(makeRequest({ ...validPayload, formType }));
+      const requirements = formType === 'managed-kubernetes-namespace'
+        ? { cpu: '2 vCPU', memory: '2 GB', persistentStorage: '20 GB', accessMode: 'Managed GitOps', backup: false, https: true, highAvailability: false }
+        : formType === 'managed-application-hosting'
+          ? { components: [{ id: 'api-1', name: 'API', componentType: 'Web Service', customComponentType: null, containerImage: 'ghcr.io/api', port: 8080, replicas: 1, cpu: 0.5, memory: 2, storage: { value: 5, unit: 'GB' }, publiclyAccessible: true }] }
+          : formType === 'managed-business-applications' ? {} : undefined;
+      const response = await POST(makeRequest({ ...validPayload, formType, requirements }));
       expect(response.status).toBe(200);
       expect(mockedCreate).toHaveBeenCalledOnce();
       expect(mockedCreate.mock.calls[0][0]).not.toHaveProperty('turnstileToken');
@@ -229,11 +236,12 @@ describe('POST /api/enquiries', () => {
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
-  it('requires a valid website-generated UUID for Managed Business Applications', async () => {
+  it.each(['managed-business-applications', 'managed-application-hosting', 'managed-kubernetes-namespace'])(
+    'requires a valid website-generated UUID for %s', async (formType) => {
     const response = await POST(
       makeRequest({
         ...validPayload,
-        formType: 'managed-business-applications',
+        formType,
         submissionId: 'retry-1'
       })
     );
@@ -242,6 +250,22 @@ describe('POST /api/enquiries', () => {
     expect(response.status).toBe(400);
     expect(body.errors.submissionId).toBeTruthy();
     expect(fetch).not.toHaveBeenCalled();
+    expect(mockedCreate).not.toHaveBeenCalled();
+    }
+  );
+
+  it('rejects string booleans in namespace requirements', async () => {
+    const response = await POST(makeRequest({
+      ...validPayload,
+      formType: 'managed-kubernetes-namespace',
+      requirements: {
+        cpu: '2 vCPU', memory: '2 GB', persistentStorage: '20 GB', accessMode: 'Managed GitOps',
+        backup: 'false', https: false, highAvailability: false
+      }
+    }));
+    const body = await response.json();
+    expect(response.status).toBe(400);
+    expect(body.errors['requirements.backup']).toBeTruthy();
     expect(mockedCreate).not.toHaveBeenCalled();
   });
 
@@ -285,13 +309,6 @@ describe('POST /api/enquiries', () => {
       message: 'We could not submit your request. Please try again.'
     });
     expect(mockedEmail).not.toHaveBeenCalled();
-    expect(console.error).toHaveBeenCalledWith(
-      'Dolibarr enquiry failed.',
-      expect.objectContaining({
-        submissionId: validPayload.submissionId,
-        status: 409
-      })
-    );
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain('super-secret-key');
   });
 

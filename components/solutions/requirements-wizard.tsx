@@ -56,7 +56,7 @@ const DATA_VOLUME_OPTIONS = ['Less than 1 GB', '1 - 10 GB', '10 - 50 GB', '50 - 
 
 const MIGRATION_OPTIONS = ['No', 'Yes', 'Not sure'];
 
-const FILE_STORAGE_OPTIONS = ['No significant file storage', 'Less than 10 GB', '10 - 50 GB', '50 - 100 GB', 'More than 100 GB', 'Not sure'];
+const FILE_STORAGE_OPTIONS = ['No significant file storage', 'Less than 10 GB', '10 - 50 GB', '50 - 100 GB', '100 - 250 GB', '250 - 500 GB', 'More than 500 GB', 'Not sure'];
 
 const REGULATED_INFO_OPTIONS = ['No', 'Possibly', 'Yes', 'Not sure'];
 
@@ -285,6 +285,7 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
       setReference(result.reference ?? '');
       setServerMessage('');
       setStep(steps.length - 1);
+      submissionIdRef.current = null;
     } catch {
       setStatus('error');
       setServerMessage('We could not submit your request. Please try again.');

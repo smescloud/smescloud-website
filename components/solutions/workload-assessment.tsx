@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import {
   CountrySelect,
   SolutionHoneypot,
@@ -9,7 +9,7 @@ import {
   SolutionSubmitButton,
   validateContactDetails
 } from '../forms/solution-form';
-import { getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
+import { createEnquirySubmissionId, getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
 import { useTurnstile } from '../forms/turnstile-widget';
 
 type ComponentType = 'Web Service' | 'Database' | 'Worker' | 'Cache / Queue' | 'Storage' | 'Other';
@@ -57,6 +57,7 @@ function toForm(item: SavedComponent): FormState { return { name: item.name, com
 
 export function WorkloadAssessment() {
   const security = useTurnstile();
+  const submissionIdRef = useRef<string | null>(null);
   const [drafts, setDrafts] = useState<Draft[]>([draft()]);
   const [saved, setSaved] = useState<SavedComponent[]>([]);
   const [notice, setNotice] = useState('');
@@ -122,6 +123,7 @@ export function WorkloadAssessment() {
     setEnquiryReference('');
 
     try {
+      submissionIdRef.current ??= createEnquirySubmissionId();
       const result = await submitWebsiteEnquiry({
         formType: 'managed-application-hosting',
         fullName: enquiry.fullName,
@@ -134,6 +136,7 @@ export function WorkloadAssessment() {
         privacyConsent: enquiry.privacyConsent,
         honeypot: enquiry.honeypot,
         turnstileToken: security.token,
+        submissionId: submissionIdRef.current,
         requirements: { components: saved },
         ...getEnquiryMetadata()
       });
@@ -148,6 +151,7 @@ export function WorkloadAssessment() {
       setEnquiryStatus('success');
       setEnquiryReference(result.reference ?? '');
       setEnquiryMessage('');
+      submissionIdRef.current = null;
     } catch {
       setEnquiryStatus('error');
       setEnquiryMessage('We could not submit your request. Please try again.');

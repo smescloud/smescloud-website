@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import {
   ContactDetailsSection,
   SolutionHoneypot,
@@ -16,7 +16,7 @@ import {
   emptyContactDetails,
   validateContactDetails
 } from '../forms/solution-form';
-import { getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
+import { createEnquirySubmissionId, getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
 import { useTurnstile } from '../forms/turnstile-widget';
 
 const CPU_OPTIONS = ['1 vCPU', '2 vCPU', '4 vCPU', 'Custom / discuss'];
@@ -100,6 +100,7 @@ function AddonToggle({ label, type, checked, onToggle }: { label: string; type: 
 
 export function NamespaceRequestForm() {
   const security = useTurnstile();
+  const submissionIdRef = useRef<string | null>(null);
   const [resources, setResources] = useState({ cpu: '1 vCPU', memory: '2 GB', persistentStorage: '20 GB' });
   const [accessMode, setAccessMode] = useState(ACCESS_MODES[0]);
   const [addons, setAddons] = useState({ backup: false, https: false, highAvailability: false });
@@ -142,6 +143,7 @@ export function NamespaceRequestForm() {
     setReference('');
 
     try {
+      submissionIdRef.current ??= createEnquirySubmissionId();
       const result = await submitWebsiteEnquiry({
         formType: 'managed-kubernetes-namespace',
         fullName: contact.fullName,
@@ -154,6 +156,7 @@ export function NamespaceRequestForm() {
         privacyConsent,
         honeypot,
         turnstileToken: security.token,
+        submissionId: submissionIdRef.current,
         requirements: {
           cpu: resources.cpu,
           memory: resources.memory,
@@ -181,6 +184,7 @@ export function NamespaceRequestForm() {
       setStatus('success');
       setReference(result.reference ?? '');
       setServerMessage('');
+      submissionIdRef.current = null;
     } catch {
       setStatus('error');
       setServerMessage('We could not submit your request. Please try again.');
