@@ -123,7 +123,7 @@ describe('Managed Application Hosting Dolibarr extra fields', () => {
     { id: 'database-1', name: 'Database', componentType: 'Database', customComponentType: null, containerImage: 'ghcr.io/database', port: 1443, replicas: 1, cpu: 0.5, memory: 2, storage: { value: 10, unit: 'GB' }, publiclyAccessible: false }
   ];
 
-  it('calculates the project summary without rounding decimals', () => {
+  it('calculates the project summary and preserves the original submission audit snapshot', () => {
     const fields = mapManagedApplicationHostingProject(components, submissionId);
     expect(fields).toMatchObject({
       options_service_type: 'managed_application_hosting', options_component_count: 2,
@@ -133,15 +133,53 @@ describe('Managed Application Hosting Dolibarr extra fields', () => {
     expect(JSON.parse(String(fields.options_workload_definition_json))).toEqual(components);
   });
 
-  it('maps task fields and preserves 0.5 CPU and explicit false', () => {
-    expect(mapManagedApplicationHostingComponent(components[0])).toMatchObject({
-      options_component_source_id: 'api-1', options_component_type: 'web_service',
-      options_container_image: 'ghcr.io/api', options_container_port: 8080, options_replicas: 1,
-      options_component_requested_cpu: 0.5, options_component_requested_memory_gb: 2,
-      options_component_requested_storage_value: 5, options_component_requested_storage_unit: 'gb',
-      options_publicly_accessible: 1
+  it('maps requested task fields and leaves provisioning fields untouched', () => {
+    const fields = mapManagedApplicationHostingComponent({
+      id: 'component-123', name: 'API', componentType: 'Web Service', customComponentType: null,
+      containerImage: 'ghcr.io/yourorg/api:latest', port: 8080, replicas: 1, cpu: 1, memory: 2,
+      storage: { value: 10, unit: 'GB' }, publiclyAccessible: true
     });
-    expect(mapManagedApplicationHostingComponent(components[1]).options_publicly_accessible).toBe(0);
+
+    expect(fields).toMatchObject({
+      options_component_source_id: 'component-123', options_component_type: 'web_service',
+      options_container_image: 'ghcr.io/yourorg/api:latest', options_container_port: 8080,
+      options_replicas: 1, options_component_requested_cpu: 1,
+      options_component_requested_memory_gb: 2, options_component_requested_storage_value: 10,
+      options_component_requested_storage_unit: 'gb', options_publicly_accessible: 1,
+      options_component_status: 'requested'
+    });
+    expect(fields).not.toHaveProperty('options_kubernetes_workload_type');
+    expect(fields).not.toHaveProperty('options_kubernetes_workload_name');
+    expect(fields).not.toHaveProperty('options_kubernetes_service_name');
+    expect(fields).not.toHaveProperty('options_kubernetes_namespace');
+    expect(fields).not.toHaveProperty('options_deployed_image');
+    expect(fields).not.toHaveProperty('options_ingress_hostname');
+    expect(fields).not.toHaveProperty('options_deployment_date');
+    expect(fields).not.toHaveProperty('options_last_sync_date');
+    expect(fields).not.toHaveProperty('options_provisioning_notes');
+  });
+
+  it('maps a private component to zero with requested status', () => {
+    const fields = mapManagedApplicationHostingComponent(components[1]);
+    expect(fields.options_publicly_accessible).toBe(0);
+    expect(fields.options_component_status).toBe('requested');
+  });
+
+  it('preserves the custom type for an Other component', () => {
+    const fields = mapManagedApplicationHostingComponent({
+      ...components[0], componentType: 'Other', customComponentType: 'Custom Engine'
+    });
+    expect(fields).toMatchObject({
+      options_component_type: 'other', options_custom_component_type: 'Custom Engine',
+      options_component_status: 'requested'
+    });
+  });
+
+  it('omits requested storage fields when storage is null', () => {
+    const fields = mapManagedApplicationHostingComponent({ ...components[0], storage: null });
+    expect(fields.options_component_status).toBe('requested');
+    expect(fields).not.toHaveProperty('options_component_requested_storage_value');
+    expect(fields).not.toHaveProperty('options_component_requested_storage_unit');
   });
 
   it('converts MB and TB to GB using binary units', () => {

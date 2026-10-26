@@ -385,6 +385,8 @@ export function mapManagedApplicationHostingProject(
   fields.options_total_requested_memory_gb = components.reduce((sum, component) => sum + component.memory, 0);
   fields.options_total_requested_storage_gb = components.reduce((sum, component) => sum + storageToGb(component.storage), 0);
   fields.options_public_component_count = components.filter((component) => component.publiclyAccessible).length;
+  // Preserve the customer's original submission for audit; Project Tasks hold
+  // the normalized current component data.
   fields.options_workload_definition_json = JSON.stringify(components);
   return fields;
 }
@@ -402,7 +404,8 @@ export function mapManagedApplicationHostingComponent(component: ManagedHostingC
     options_replicas: component.replicas,
     options_component_requested_cpu: component.cpu,
     options_component_requested_memory_gb: component.memory,
-    options_publicly_accessible: component.publiclyAccessible ? 1 : 0
+    options_publicly_accessible: component.publiclyAccessible ? 1 : 0,
+    options_component_status: 'requested'
   };
   if (component.componentType === 'Other' && component.customComponentType) fields.options_custom_component_type = component.customComponentType;
   if (component.storage) {

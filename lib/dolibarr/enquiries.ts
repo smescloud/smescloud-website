@@ -2,8 +2,8 @@
  * Website enquiry -> Dolibarr flow.
  *
  * Service submissions are idempotent by Project options_submission_id.
- * Managed Application Hosting components are represented by projet_task
- * records and resumed by component_source_id after a partial failure.
+ * Managed Application Hosting Project Tasks are the normalized current
+ * component records and are resumed by component_source_id after a partial failure.
  */
 
 import { createHash } from 'crypto';

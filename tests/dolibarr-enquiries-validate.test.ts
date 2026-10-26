@@ -151,14 +151,16 @@ describe('Managed Application Hosting task creation', () => {
       ref: expect.stringMatching(/^WEB-30-[A-F0-9]{16}$/), label: 'API', fk_project: 30,
       array_options: {
         options_component_source_id: 'api-1', options_component_type: 'web_service',
-        options_component_requested_cpu: 0.5, options_publicly_accessible: 1
+        options_component_requested_cpu: 0.5, options_publicly_accessible: 1,
+        options_component_status: 'requested'
       }
     });
     expect(taskCalls[1][1]?.body).toMatchObject({
       ref: expect.stringMatching(/^WEB-30-[A-F0-9]{16}$/), label: 'Database', fk_project: 30,
       array_options: {
         options_component_source_id: 'database-1', options_component_type: 'database',
-        options_component_requested_cpu: 0.5, options_publicly_accessible: 0
+        options_component_requested_cpu: 0.5, options_publicly_accessible: 0,
+        options_component_status: 'requested'
       }
     });
   });
