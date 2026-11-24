@@ -5,17 +5,18 @@ import { siteConfig } from '../../../config/site';
 
 export const metadata: Metadata = {
   title: 'Managed Application Hosting | SMEsCloud',
-  description: 'Run your containerized application on managed production infrastructure with deployment, networking, monitoring and platform operations handled by SMEsCloud.',
+  description: 'Bring your Helm chart or container images. SMEsCloud handles compatible application deployment, Kubernetes infrastructure, networking, monitoring and platform operations.',
   alternates: { canonical: `${siteConfig.url}/solutions/managed-application-hosting` },
   openGraph: {
     title: 'Managed Application Hosting | SMEsCloud',
-    description: 'Run your containerized application on managed production infrastructure with deployment, networking, monitoring and platform operations handled by SMEsCloud.',
+    description: 'Bring your Helm chart or container images. SMEsCloud handles compatible application deployment, Kubernetes infrastructure, networking, monitoring and platform operations.',
     url: `${siteConfig.url}/solutions/managed-application-hosting`
   }
 };
 
 const appRequirements = [
-  'Container image',
+  'Helm repository or OCI chart reference',
+  'Container image references',
   'Services and dependencies',
   'Ports and connectivity',
   'CPU, memory and replicas',
@@ -42,11 +43,11 @@ const handledResponsibilities = [
 
 const customerResponsibilities = [
   'Application code',
+  'Application-level configuration',
   'Business logic',
-  'Application users',
-  'Authentication and authorization',
-  'Application compatibility',
-  'Data and schema changes'
+  'Integrations',
+  'Migrations and data/schema changes',
+  'End-user support unless separately contracted'
 ];
 
 function HeroDiagram() {
@@ -105,11 +106,11 @@ export default function ManagedApplicationHostingPage() {
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.26em] text-brand-600">MANAGED APPLICATION HOSTING</p>
               <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-[-0.05em] text-slate-900 sm:text-[2.55rem] sm:leading-[1.05] lg:text-[3rem]">
-                <span className="block sm:whitespace-nowrap">You build the application.</span>
-                <span className="block sm:whitespace-nowrap">We run what it needs in production.</span>
+                <span className="block">Bring your Helm chart or container images.</span>
+                <span className="block">We operate the compatible platform.</span>
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">
-                Bring a tested container image and tell us how your application should run. SMEsCloud turns your requirements into a managed production environment and operates the infrastructure behind it.
+                Bring your Helm chart or container images. SMEsCloud handles compatible application deployment, Kubernetes infrastructure, networking, monitoring and platform operations.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -141,10 +142,10 @@ export default function ManagedApplicationHostingPage() {
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.26em] text-brand-600">START WITH YOUR APPLICATION</p>
               <h2 className="mt-5 text-3xl font-semibold tracking-[-0.05em] text-slate-900 sm:text-4xl">
-                You know your application. Tell us how it needs to run.
+                Two deployment paths, one managed service.
               </h2>
               <p className="mt-4 text-lg leading-8 text-slate-600">
-                Give us the information we need to understand your workload:
+                Supply a pinned chart from an HTTPS Helm repository or OCI registry, or describe the individual images that make up your application. Both paths receive security and compatibility assessment before approval.
               </p>
 
               <ul className="mt-6 grid gap-3 text-sm leading-7 text-slate-600 sm:grid-cols-2">
@@ -157,9 +158,9 @@ export default function ManagedApplicationHostingPage() {
               </ul>
 
               <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-soft">
-                <p className="text-base font-semibold text-slate-900">Need help building the image?</p>
+                <p className="text-base font-semibold text-slate-900">Review comes before deployment</p>
                 <p className="mt-2 text-sm leading-7 text-slate-600">
-                  Provide your source or artifact with documented build instructions. Build and pipeline assistance can be scoped separately.
+                  We do not execute charts, pull untrusted images or change a Kubernetes cluster when this form is submitted. Accepted workloads are scoped, quoted and onboarded through a reviewed provisioning process.
                 </p>
               </div>
 
@@ -214,11 +215,15 @@ export default function ManagedApplicationHostingPage() {
               </div>
 
               <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-5">
-                <p className="text-base font-semibold text-slate-900">Optional</p>
+                <p className="text-base font-semibold text-slate-900">Namespace visibility after onboarding</p>
                 <p className="mt-2 text-sm leading-7 text-slate-600">
-                  Build assistance, CI/CD implementation, SSO integration and complex migrations can be scoped separately.
+                  SMEsCloud provides read-only Headlamp access to authorized MAH customer namespaces after onboarding. Access is provisioned with reviewed RBAC and is never granted automatically from website form values.
                 </p>
               </div>
+
+              <p className="mt-5 text-sm leading-7 text-slate-600">
+                Helm charts and images must pass security and compatibility assessment. Build assistance, CI/CD implementation, application support, SSO integration and complex migrations can be scoped separately.
+              </p>
             </div>
 
             <ResponsibilityDiagram />

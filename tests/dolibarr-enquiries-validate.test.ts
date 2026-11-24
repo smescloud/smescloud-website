@@ -77,6 +77,9 @@ describe('createDolibarrEnquiry project lifecycle', () => {
     const enquiry: WebsiteEnquiry = {
       ...namespaceEnquiry, formType: 'managed-business-applications', solution: 'Managed Business Applications',
       requirements: {
+        hostingPlanId: 'app-essential', hostingPlanName: 'App Essential', advertisedMonthlyPriceCents: 630,
+        currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true, customerType: 'agency',
+        agencyEndCustomerReference: 'CLIENT-42', administratorName: 'Jane Doe', administratorEmail: 'jane@acme.example',
         businessType: 'Small business', intendedApplication: 'EspoCRM', existingApplication: 'No, starting fresh',
         requiredFeatures: ['Sales pipeline'], administrators: '2'
       }
@@ -102,6 +105,11 @@ describe('createDolibarrEnquiry project lifecycle', () => {
       options_required_features: 'sales_pipeline', options_submission_id: submissionId,
       options_lead_source: 'website', options_provisioning_status: 'requirements_review'
     });
+    expect(JSON.parse(String((body.array_options as Record<string, unknown>).options_workload_definition_json))).toMatchObject({
+      hostingPlanId: 'app-essential', hostingPlanName: 'App Essential', advertisedMonthlyPriceCents: 630,
+      currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true, customerType: 'agency',
+      agencyEndCustomerReference: 'CLIENT-42'
+    });
     expect(body.note_private).toContain('Structured service requirements are stored in Project Extra Fields');
     expect(body.note_private).not.toContain('\nREQUIREMENTS\n');
   });
@@ -121,6 +129,35 @@ describe('createDolibarrEnquiry project lifecycle', () => {
 });
 
 describe('Managed Application Hosting task creation', () => {
+  it('creates a Helm project but no fake chart component tasks', async () => {
+    const helmEnquiry: WebsiteEnquiry = {
+      ...hostingEnquiry,
+      requirements: {
+        schemaVersion: 2, deploymentMethod: 'helm',
+        application: { name: 'Plane', description: '', category: '', environment: 'Production', expectedUsers: '', preferredDomain: 'plane.example.com', externalDependencies: '' },
+        helm: { sourceType: 'https', repositoryUrl: 'https://helm.plane.so/', ociReference: '', chartName: 'plane-ce', chartVersion: '1.2.3', applicationVersion: '', documentationUrl: '', valuesFileReferenceUrl: '', configurationNotes: '', secretReferences: [], persistentStorage: '50 GiB', ingressTlsExpectations: 'TLS', externalDataDependencies: 'PostgreSQL' },
+        components: [], dependencies: [], operationalRequirements: { backupRequirement: 'Required', additionalRequirements: '' }
+      }
+    };
+    mockedRequest.mockImplementation(async (endpoint: string, options?: { method?: string }) => {
+      if (endpoint.startsWith('projects?')) return [];
+      if (endpoint.startsWith('thirdparties/email/')) throw new DolibarrApiError(404, null);
+      if (endpoint === 'thirdparties' && options?.method === 'POST') return 10;
+      if (endpoint.startsWith('contacts/email/')) throw new DolibarrApiError(404, null);
+      if (endpoint === 'contacts' && options?.method === 'POST') return 20;
+      if (endpoint === 'projects' && options?.method === 'POST') return 30;
+      if (endpoint === 'projects/30/validate') return null;
+      if (endpoint === 'projects/30') return { id: 30, ref: 'PROJ2610-0030' };
+      if (endpoint.startsWith('tasks?')) return [];
+      throw new Error(`Unexpected Dolibarr call: ${options?.method ?? 'GET'} ${endpoint}`);
+    });
+
+    await createDolibarrEnquiry(helmEnquiry);
+    const projectBody = mockedRequest.mock.calls.find(([endpoint, options]) => endpoint === 'projects' && options?.method === 'POST')?.[1]?.body as Record<string, any>;
+    expect(JSON.parse(projectBody.array_options.options_workload_definition_json)).toMatchObject({ deploymentMethod: 'helm', helm: { chartVersion: '1.2.3' } });
+    expect(mockedRequest.mock.calls.filter(([endpoint]) => endpoint === 'tasks')).toHaveLength(0);
+  });
+
   it('creates exactly one task per component with the supported Tasks API', async () => {
     let nextTaskId = 40;
     mockedRequest.mockImplementation(async (endpoint: string, options?: { method?: string }) => {

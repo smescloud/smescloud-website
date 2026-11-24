@@ -8,6 +8,7 @@
 
 import { createHash } from 'crypto';
 import { errorCategory, logSubmissionEvent } from '../submission-log';
+import type { MahComponent, MahRequirementsV2 } from '../managed-application-hosting';
 import { DolibarrApiError, dolibarrRequest } from './client';
 import {
   buildDolibarrProjectExtraFields,
@@ -200,9 +201,18 @@ function existingProjectResult(project: DolibarrProject): DolibarrEnquiryResult 
   };
 }
 
-function getHostingComponents(enquiry: WebsiteEnquiry): ManagedHostingComponent[] {
-  const components = enquiry.requirements?.components;
-  return Array.isArray(components) ? (components as ManagedHostingComponent[]) : [];
+function getHostingRequirements(enquiry: WebsiteEnquiry): MahRequirementsV2 | ManagedHostingComponent[] {
+  const requirements = enquiry.requirements;
+  if (requirements?.schemaVersion === 2 && (requirements.deploymentMethod === 'helm' || requirements.deploymentMethod === 'images')) {
+    return requirements as unknown as MahRequirementsV2;
+  }
+  const components = requirements?.components;
+  return Array.isArray(components) ? components as ManagedHostingComponent[] : [];
+}
+
+function getHostingComponents(enquiry: WebsiteEnquiry): Array<MahComponent | ManagedHostingComponent> {
+  const requirements = getHostingRequirements(enquiry);
+  return Array.isArray(requirements) ? requirements : requirements.deploymentMethod === 'images' ? requirements.components : [];
 }
 
 function buildProjectExtraFields(enquiry: WebsiteEnquiry): DolibarrProjectExtraFields | undefined {
@@ -222,7 +232,7 @@ function buildProjectExtraFields(enquiry: WebsiteEnquiry): DolibarrProjectExtraF
     return mapManagedKubernetesNamespaceRequirements(enquiry.requirements ?? {}, enquiry.submissionId);
   }
   if (enquiry.formType === 'managed-application-hosting') {
-    return mapManagedApplicationHostingProject(getHostingComponents(enquiry), enquiry.submissionId);
+    return mapManagedApplicationHostingProject(getHostingRequirements(enquiry), enquiry.submissionId);
   }
   return undefined;
 }

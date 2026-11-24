@@ -12,6 +12,76 @@ export type PricingModel = {
   addOns: PricingFeature[];
 };
 
+export type BusinessApplicationPlanId =
+  | 'app-starter'
+  | 'app-essential'
+  | 'app-comfort'
+  | 'app-performance';
+
+export type BusinessApplicationPlan = {
+  id: BusinessApplicationPlanId;
+  name: string;
+  description: string;
+  monthlyPriceCents: number;
+  currency: 'EUR';
+  billingPeriod: 'monthly';
+  vatExclusive: true;
+  memoryGiB: number;
+  vcpu: number;
+  storageGiB: number;
+  features: string[];
+  displayOrder: number;
+  featured: boolean;
+};
+
+const reviewedPlanFeatures = [
+  'Compatible business application deployment through managed onboarding',
+  'Subdomain or your own domain',
+  'HTTPS included for the approved deployment',
+  'Included and isolated plan resources',
+  'Backup and restore scope confirmed in the accepted order',
+  'Managed platform operations; no Kubernetes command-line administration required'
+];
+
+export const businessApplicationPlans: BusinessApplicationPlan[] = [
+  {
+    id: 'app-starter', name: 'App Starter',
+    description: 'An affordable starting point for lightweight business applications and small teams.',
+    monthlyPriceCents: 320, currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true,
+    memoryGiB: 1, vcpu: 0.5, storageGiB: 10, features: reviewedPlanFeatures,
+    displayOrder: 1, featured: false
+  },
+  {
+    id: 'app-essential', name: 'App Essential',
+    description: 'Additional resources for growing businesses and everyday business applications.',
+    monthlyPriceCents: 630, currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true,
+    memoryGiB: 2, vcpu: 1, storageGiB: 25, features: reviewedPlanFeatures,
+    displayOrder: 2, featured: false
+  },
+  {
+    id: 'app-comfort', name: 'App Comfort',
+    description: 'More capacity for teams, shared workflows, and applications with increasing demand.',
+    monthlyPriceCents: 945, currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true,
+    memoryGiB: 4, vcpu: 2, storageGiB: 50, features: reviewedPlanFeatures,
+    displayOrder: 3, featured: true
+  },
+  {
+    id: 'app-performance', name: 'App Performance',
+    description: 'Higher resource allocations for demanding business applications and larger teams.',
+    monthlyPriceCents: 1620, currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true,
+    memoryGiB: 8, vcpu: 4, storageGiB: 100, features: reviewedPlanFeatures,
+    displayOrder: 4, featured: false
+  }
+];
+
+export function getBusinessApplicationPlan(id: string) {
+  return businessApplicationPlans.find((plan) => plan.id === id);
+}
+
+export function formatBusinessApplicationPlanPrice(plan: BusinessApplicationPlan): string {
+  return new Intl.NumberFormat('en', { style: 'currency', currency: plan.currency, minimumFractionDigits: 2 }).format(plan.monthlyPriceCents / 100);
+}
+
 export const pricingModels: PricingModel[] = [
   {
     solutionId: 'mba',
@@ -20,8 +90,8 @@ export const pricingModels: PricingModel[] = [
     placeholder: 'Pricing details are finalized after requirements review.',
     categories: [
       { key: 'plan', label: 'Managed application plan', description: 'Defined operating model and service scope.' },
-      { key: 'resources', label: 'Resource allocation', description: 'CPU, memory, storage and quotas according to the selected configuration.' },
-      { key: 'protection', label: 'Included protection', description: 'Backup and restore coverage included in the selected plan.' },
+      { key: 'resources', label: 'Resource allocation', description: 'Total application CPU, memory and logical storage entitlement, with the reservation and limit policy confirmed during review.' },
+      { key: 'protection', label: 'Protection scope', description: 'Backup frequency, retention and restore process documented in the accepted order.' },
       { key: 'support', label: 'Configuration/support allowance', description: 'Standard supported configuration changes within the monthly allowance.' },
       { key: 'setup', label: 'Setup/onboarding', description: 'Initial assessment, deployment and onboarding support.' },
       { key: 'addons', label: 'Add-ons', description: 'Optional items such as migration, SSO and training.' }

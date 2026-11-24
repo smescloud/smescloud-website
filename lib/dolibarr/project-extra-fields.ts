@@ -1,3 +1,5 @@
+import type { MahComponent, MahComponentType, MahRequirementsV2 } from '../managed-application-hosting';
+
 export type ManagedBusinessApplicationRequirements = Record<string, unknown>;
 
 export type DolibarrExtraFieldValue = string | number | null;
@@ -76,7 +78,6 @@ function asTrimmedString(value: unknown): string | undefined {
   const trimmed = value.trim();
   return trimmed || undefined;
 }
-
 function normalizeLabel(value: unknown): string {
   return (asTrimmedString(value) ?? '')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
@@ -279,6 +280,9 @@ export function buildDolibarrProjectExtraFields(
   warn: MappingWarningHandler = (message, details) => console.warn(message, details)
 ): DolibarrProjectExtraFields {
   const fields = baseProjectFields('managed_business_applications', submissionId);
+  // Preserve the selected plan, price snapshot, customer type and requirements
+  // without requiring new Dolibarr custom fields.
+  fields.options_workload_definition_json = JSON.stringify(requirements);
   add(fields, 'options_application', mappedValue('intendedApplication', requirements.intendedApplication, mapApplication, warn));
   add(fields, 'options_business_type', mappedValue('businessType', requirements.businessType, mapBusinessType, warn));
   add(fields, 'options_deployment_type', mapDeploymentType(requirements));
@@ -342,7 +346,6 @@ export function buildDolibarrProjectExtraFields(
   }
   return fields;
 }
-
 function mapExact(value: unknown, values: Record<string, string>): string | undefined {
   const text = asTrimmedString(value);
   return text ? values[text] : undefined;
@@ -377,40 +380,50 @@ export function storageToGb(storage: ManagedHostingStorage | null): number {
 }
 
 export function mapManagedApplicationHostingProject(
-  components: ManagedHostingComponent[], submissionId: string
+  requirementsOrComponents: MahRequirementsV2 | ManagedHostingComponent[], submissionId: string
 ): DolibarrProjectExtraFields {
+  const components = Array.isArray(requirementsOrComponents)
+    ? requirementsOrComponents
+    : requirementsOrComponents.components;
   const fields = baseProjectFields('managed_application_hosting', submissionId);
   fields.options_component_count = components.length;
-  fields.options_total_requested_cpu = components.reduce((sum, component) => sum + component.cpu, 0);
-  fields.options_total_requested_memory_gb = components.reduce((sum, component) => sum + component.memory, 0);
-  fields.options_total_requested_storage_gb = components.reduce((sum, component) => sum + storageToGb(component.storage), 0);
+  fields.options_total_requested_cpu = components.reduce((sum, component) => sum + ('cpuRequest' in component ? component.cpuRequest : component.cpu), 0);
+  fields.options_total_requested_memory_gb = components.reduce((sum, component) => sum + ('memoryRequestGiB' in component ? component.memoryRequestGiB : component.memory), 0);
+  fields.options_total_requested_storage_gb = components.reduce((sum, component) => {
+    if (!component.storage) return sum;
+    return sum + ('sizeGiB' in component.storage ? component.storage.sizeGiB : storageToGb(component.storage));
+  }, 0);
   fields.options_public_component_count = components.filter((component) => component.publiclyAccessible).length;
-  // Preserve the customer's original submission for audit; Project Tasks hold
-  // the normalized current component data.
-  fields.options_workload_definition_json = JSON.stringify(components);
+  // The complete, validated document is the audit snapshot. Project Tasks hold
+  // the supported current component fields for image-based submissions.
+  fields.options_workload_definition_json = JSON.stringify(requirementsOrComponents);
   return fields;
 }
 
-export function mapManagedApplicationHostingComponent(component: ManagedHostingComponent): DolibarrProjectExtraFields {
-  const componentTypes: Record<ManagedHostingComponent['componentType'], string> = {
-    'Web Service': 'web_service', Database: 'database', Worker: 'worker',
-    'Cache / Queue': 'cache_queue', Storage: 'storage', Other: 'other'
+export function mapManagedApplicationHostingComponent(component: ManagedHostingComponent | MahComponent): DolibarrProjectExtraFields {
+  const componentTypes: Record<MahComponentType, string> = {
+    'Web Frontend': 'web_service', 'API / Backend': 'web_service', 'Web Service': 'web_service',
+    Database: 'database', Worker: 'worker', 'Scheduled Worker / CronJob': 'worker',
+    'One-time Job': 'worker', Cache: 'cache_queue', 'Message Queue': 'cache_queue',
+    'Cache / Queue': 'cache_queue', 'Object Storage': 'storage', Storage: 'storage',
+    'Search Engine': 'other', Other: 'other'
   };
+  const modern = 'cpuRequest' in component;
   const fields: DolibarrProjectExtraFields = {
     options_component_source_id: component.id,
     options_component_type: componentTypes[component.componentType],
     options_container_image: component.containerImage,
-    options_container_port: component.port,
     options_replicas: component.replicas,
-    options_component_requested_cpu: component.cpu,
-    options_component_requested_memory_gb: component.memory,
+    options_component_requested_cpu: modern ? component.cpuRequest : component.cpu,
+    options_component_requested_memory_gb: modern ? component.memoryRequestGiB : component.memory,
     options_publicly_accessible: component.publiclyAccessible ? 1 : 0,
     options_component_status: 'requested'
   };
+  if (component.port !== null) fields.options_container_port = component.port;
   if (component.componentType === 'Other' && component.customComponentType) fields.options_custom_component_type = component.customComponentType;
   if (component.storage) {
-    fields.options_component_requested_storage_value = component.storage.value;
-    fields.options_component_requested_storage_unit = component.storage.unit.toLowerCase();
+    fields.options_component_requested_storage_value = modern ? component.storage.sizeGiB : component.storage.value;
+    fields.options_component_requested_storage_unit = modern ? 'gb' : component.storage.unit.toLowerCase();
   }
   return fields;
 }

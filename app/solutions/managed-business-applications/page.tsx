@@ -5,11 +5,11 @@ import { siteConfig } from '../../../config/site';
 
 export const metadata: Metadata = {
   title: 'Managed Business Applications | SMEsCloud',
-  description: 'Use managed CRM and ERP applications while SMEsCloud handles deployment, infrastructure, HTTPS, monitoring, backups and platform maintenance.',
+  description: 'Choose a resource plan for a compatible managed CRM, ERP or business application, with reviewed deployment and infrastructure operations from SMEsCloud.',
   alternates: { canonical: `${siteConfig.url}/solutions/managed-business-applications` },
   openGraph: {
     title: 'Managed Business Applications | SMEsCloud',
-    description: 'Use managed CRM and ERP applications while SMEsCloud handles deployment, infrastructure, HTTPS, monitoring, backups and platform maintenance.',
+    description: 'Choose a resource plan for a compatible managed CRM, ERP or business application, with reviewed deployment and infrastructure operations from SMEsCloud.',
     url: `${siteConfig.url}/solutions/managed-business-applications`
   }
 };
@@ -35,7 +35,7 @@ export default function ManagedBusinessApplicationsPage() {
                   href="#applications"
                   className="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
                 >
-                  Explore Applications
+                  Compare Plans
                 </a>
                 <a
                   href="#request"
@@ -76,21 +76,28 @@ export default function ManagedBusinessApplicationsPage() {
                 <div>
                   <p className="text-lg font-semibold text-slate-900">You get</p>
                   <p className="mt-2 max-w-xl text-base leading-7 text-slate-600">
-                    Custom domain, HTTPS, monitoring, backup protection, managed infrastructure and setup help.
+                    A reviewed application deployment, contracted resource allocation, HTTPS, infrastructure monitoring and initial availability verification. Backup services follow the accepted order.
                   </p>
                 </div>
 
                 <div>
                   <p className="text-lg font-semibold text-slate-900">You manage</p>
                   <p className="mt-2 max-w-xl text-base leading-7 text-slate-600">
-                    Your business data, users and business processes.
+                    Application configuration, business workflows, integrations, migrations, application data, custom development and end-user support.
                   </p>
                 </div>
 
                 <div>
                   <p className="text-lg font-semibold text-slate-900">We manage</p>
                   <p className="mt-2 max-w-xl text-base leading-7 text-slate-600">
-                    Deployment, infrastructure, certificates, storage, monitoring, backups and platform maintenance.
+                    The contracted platform and infrastructure operations: deployment, Kubernetes operations, ingress, HTTPS, monitoring, incident response, resources and storage.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-lg font-semibold text-slate-900">For agencies</p>
+                  <p className="mt-2 max-w-xl text-base leading-7 text-slate-600">
+                    The agency remains the contractual customer and manages its downstream client relationship. SMEsCloud communicates with the agency unless another support arrangement is agreed.
                   </p>
                 </div>
               </div>
@@ -158,7 +165,7 @@ export default function ManagedBusinessApplicationsPage() {
                 href="#applications"
                 className="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#edf7ff]"
               >
-                Choose Your Application
+                Choose Your Plan
               </a>
               <a
                 href="#request"

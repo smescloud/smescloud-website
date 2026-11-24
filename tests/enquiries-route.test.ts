@@ -71,7 +71,12 @@ describe('POST /api/enquiries', () => {
         ? { cpu: '2 vCPU', memory: '2 GB', persistentStorage: '20 GB', accessMode: 'Managed GitOps', backup: false, https: true, highAvailability: false }
         : formType === 'managed-application-hosting'
           ? { components: [{ id: 'api-1', name: 'API', componentType: 'Web Service', customComponentType: null, containerImage: 'ghcr.io/api', port: 8080, replicas: 1, cpu: 0.5, memory: 2, storage: { value: 5, unit: 'GB' }, publiclyAccessible: true }] }
-          : formType === 'managed-business-applications' ? {} : undefined;
+          : formType === 'managed-business-applications' ? {
+            hostingPlanId: 'app-essential', hostingPlanName: 'App Essential',
+            advertisedMonthlyPriceCents: 630, currency: 'EUR', billingPeriod: 'monthly', vatExclusive: true,
+            customerType: 'direct', agencyEndCustomerReference: '', administratorName: 'Jane Doe',
+            administratorEmail: 'jane@acme.example', intendedApplication: 'EspoCRM'
+          } : undefined;
       const response = await POST(makeRequest({ ...validPayload, formType, requirements }));
       expect(response.status).toBe(200);
       expect(mockedCreate).toHaveBeenCalledOnce();
@@ -267,6 +272,20 @@ describe('POST /api/enquiries', () => {
     expect(response.status).toBe(400);
     expect(body.errors['requirements.backup']).toBeTruthy();
     expect(mockedCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects secret values in MAH contact notes before storage or notification', async () => {
+    const response = await POST(makeRequest({
+      ...validPayload,
+      formType: 'managed-application-hosting',
+      message: 'API_TOKEN=do-not-store',
+      requirements: { components: [{ id: 'worker-1', name: 'Worker', componentType: 'Worker', customComponentType: null, containerImage: 'ghcr.io/acme/worker:1.0.0', port: null, replicas: 1, cpu: 0.5, memory: 1, storage: null, publiclyAccessible: false }] }
+    }));
+    const body = await response.json();
+    expect(response.status).toBe(400);
+    expect(body.errors.message).toMatch(/Do not submit/);
+    expect(mockedCreate).not.toHaveBeenCalled();
+    expect(mockedEmail).not.toHaveBeenCalled();
   });
 
   it('rejects missing required fields with HTTP 400', async () => {

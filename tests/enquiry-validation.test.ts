@@ -11,7 +11,11 @@ describe('service requirement validation', () => {
   it('normalizes a valid hosting component without rounding decimals', () => {
     const result = validateServiceRequirements('managed-application-hosting', { components: [baseComponent] });
     expect(result.errors).toEqual({});
-    expect(result.requirements?.components).toEqual([baseComponent]);
+    expect(result.requirements).toMatchObject({
+      schemaVersion: 2,
+      deploymentMethod: 'images',
+      components: [{ id: 'api-1', cpuRequest: 0.5, memoryRequestGiB: 2, port: 8080 }]
+    });
   });
 
   it.each([

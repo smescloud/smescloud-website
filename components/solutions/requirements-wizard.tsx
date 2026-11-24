@@ -22,10 +22,12 @@ import {
 import { createEnquirySubmissionId, getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
 import { useTurnstile } from '../forms/turnstile-widget';
 import { countryNames } from '../../data/countries';
+import { businessApplicationPlans, formatBusinessApplicationPlanPrice, getBusinessApplicationPlan } from '../../lib/pricing';
 
 const steps = ['Business and application', 'Users and access', 'Data and migration', 'Operations and support', 'Contact and review'];
 
 const BUSINESS_TYPES = ['Solo founder / independent professional', 'Small business', 'Startup', 'Agency / consultancy', 'Software / SaaS company', 'Non-profit', 'Other'];
+const CUSTOMER_TYPES = ['Business / Direct Customer', 'Agency / Service Provider'];
 
 const INTENDED_APPLICATIONS = ['EspoCRM', 'Twenty CRM', 'Dolibarr ERP/CRM', 'Not sure yet', 'Another application'];
 
@@ -92,6 +94,11 @@ function resolveApplication(name: string): {
 }
 
 type RequirementsData = {
+  hostingPlanId: string;
+  customerType: string;
+  agencyEndCustomerReference: string;
+  administratorName: string;
+  administratorEmail: string;
   businessType: string;
   otherBusinessType: string;
   intendedApplication: string;
@@ -126,6 +133,11 @@ type RequirementsData = {
 };
 
 const emptyRequirements = (): RequirementsData => ({
+  hostingPlanId: '',
+  customerType: '',
+  agencyEndCustomerReference: '',
+  administratorName: '',
+  administratorEmail: '',
   businessType: '',
   otherBusinessType: '',
   intendedApplication: '',
@@ -159,7 +171,7 @@ const emptyRequirements = (): RequirementsData => ({
   noFixedLaunchDate: false
 });
 
-export function RequirementsWizard({ defaultApplication }: { solution: string; defaultApplication?: string | null }) {
+export function RequirementsWizard({ defaultApplication, defaultPlanId }: { solution: string; defaultApplication?: string | null; defaultPlanId?: string | null }) {
   const security = useTurnstile();
   const submissionIdRef = useRef<string | null>(null);
   const [step, setStep] = useState(0);
@@ -178,6 +190,12 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
       setRequirements((current) => ({ ...current, ...resolved }));
     }
   }, [defaultApplication]);
+
+  useEffect(() => {
+    if (defaultPlanId && getBusinessApplicationPlan(defaultPlanId)) {
+      setRequirements((current) => ({ ...current, hostingPlanId: defaultPlanId }));
+    }
+  }, [defaultPlanId]);
 
   const goNext = () => setStep((current) => Math.min(current + 1, steps.length - 1));
   const goBack = () => setStep((current) => Math.max(current - 1, 0));
@@ -205,6 +223,13 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
     if (status === 'sending') return;
 
     const nextErrors = validateContactDetails(contact, privacyConsent);
+    const selectedPlan = getBusinessApplicationPlan(requirements.hostingPlanId);
+    if (!selectedPlan) nextErrors['requirements.hostingPlanId'] = 'Please select a hosting plan.';
+    if (!CUSTOMER_TYPES.includes(requirements.customerType)) nextErrors['requirements.customerType'] = 'Please select a customer type.';
+    if (!requirements.intendedApplication) nextErrors['requirements.intendedApplication'] = 'Please select an application.';
+    if (requirements.intendedApplication === 'Another application' && !requirements.otherApplication.trim()) nextErrors['requirements.otherApplication'] = 'Please enter the application name.';
+    if (!requirements.administratorName.trim()) nextErrors['requirements.administratorName'] = 'Please enter the application administrator name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requirements.administratorEmail.trim())) nextErrors['requirements.administratorEmail'] = 'Please enter a valid administrator email.';
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setStatus('error');
@@ -239,6 +264,16 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
         turnstileToken: security.token,
         submissionId: submissionIdRef.current,
         requirements: {
+          hostingPlanId: selectedPlan!.id,
+          hostingPlanName: selectedPlan!.name,
+          advertisedMonthlyPriceCents: selectedPlan!.monthlyPriceCents,
+          currency: selectedPlan!.currency,
+          billingPeriod: selectedPlan!.billingPeriod,
+          vatExclusive: selectedPlan!.vatExclusive,
+          customerType: requirements.customerType === 'Agency / Service Provider' ? 'agency' : 'direct',
+          agencyEndCustomerReference: requirements.customerType === 'Agency / Service Provider' ? requirements.agencyEndCustomerReference : '',
+          administratorName: requirements.administratorName,
+          administratorEmail: requirements.administratorEmail,
           businessType: requirements.businessType,
           otherBusinessType: requirements.businessType === 'Other' ? requirements.otherBusinessType : '',
           intendedApplication: requirements.intendedApplication,
@@ -301,10 +336,21 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
     }
   };
 
+  const selectedPlan = getBusinessApplicationPlan(requirements.hostingPlanId);
   const reviewGroups: ReviewGroup[] = [
+    {
+      title: 'Plan',
+      items: [
+        { label: 'Hosting plan', value: selectedPlan?.name },
+        { label: 'Advertised price', value: selectedPlan ? `${formatBusinessApplicationPlanPrice(selectedPlan)} /mo, excl. VAT` : '' },
+        { label: 'Resources', value: selectedPlan ? `${selectedPlan.memoryGiB} GB RAM · ${selectedPlan.vcpu} vCPU · ${selectedPlan.storageGiB} GB SSD` : '' }
+      ]
+    },
     {
       title: 'Business',
       items: [
+        { label: 'Customer type', value: requirements.customerType },
+        { label: 'Agency client / project', value: requirements.customerType === 'Agency / Service Provider' ? requirements.agencyEndCustomerReference : '' },
         {
           label: 'Business type',
           value: requirements.businessType === 'Other' ? requirements.otherBusinessType || 'Other' : requirements.businessType
@@ -341,6 +387,8 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
         { label: 'Access', value: requirements.accessScope },
         { label: 'Access countries', value: requirements.accessCountries },
         { label: 'Administrators', value: requirements.administrators },
+        { label: 'Administrator name', value: requirements.administratorName },
+        { label: 'Administrator email', value: requirements.administratorEmail },
         { label: 'SSO', value: requirements.sso }
       ]
     },
@@ -405,6 +453,23 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
 
         {step === 0 && (
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+            <SolutionSelect
+              id={id('hostingPlanId')}
+              label="Hosting plan"
+              required
+              value={selectedPlan?.name ?? ''}
+              options={businessApplicationPlans.map((plan) => plan.name)}
+              placeholder="Select a hosting plan"
+              onChange={(value) => setReq('hostingPlanId', businessApplicationPlans.find((plan) => plan.name === value)?.id ?? '')}
+              error={errors['requirements.hostingPlanId']}
+            />
+            <SolutionSelect id={id('customerType')} label="Customer type" required value={requirements.customerType} options={CUSTOMER_TYPES} placeholder="Select customer type" onChange={(v) => setReq('customerType', v)} error={errors['requirements.customerType']} />
+            {requirements.customerType === 'Agency / Service Provider' && (
+              <div className="sm:col-span-2">
+                <SolutionInput id={id('agencyEndCustomerReference')} label="End-customer / project reference" optional value={requirements.agencyEndCustomerReference} onChange={(v) => setReq('agencyEndCustomerReference', v)} placeholder="Optional internal client or project reference" />
+                <p className="mt-2 text-xs leading-5 text-slate-500">The agency remains the contractual customer and manages its downstream client relationship and application support unless separately agreed.</p>
+              </div>
+            )}
             <SolutionSelect id={id('businessType')} label="Business type" required value={requirements.businessType} options={BUSINESS_TYPES} placeholder="Select business type" onChange={(v) => setReq('businessType', v)} />
             {requirements.businessType === 'Other' && (
               <SolutionInput id={id('otherBusinessType')} label="Other business type" value={requirements.otherBusinessType} onChange={(v) => setReq('otherBusinessType', v)} placeholder="Describe your business type" />
@@ -416,9 +481,10 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
               options={INTENDED_APPLICATIONS}
               placeholder="Select an application"
               onChange={(v) => setReq('intendedApplication', v)}
+              error={errors['requirements.intendedApplication']}
             />
             {requirements.intendedApplication === 'Another application' && (
-              <SolutionInput id={id('otherApplication')} label="Application name" value={requirements.otherApplication} onChange={(v) => setReq('otherApplication', v)} placeholder="e.g. SuiteCRM, Odoo" />
+              <SolutionInput id={id('otherApplication')} label="Application name" value={requirements.otherApplication} onChange={(v) => setReq('otherApplication', v)} error={errors['requirements.otherApplication']} placeholder="e.g. SuiteCRM, Odoo" />
             )}
             <SolutionCheckboxGroup legend="Required features" options={FEATURE_OPTIONS} selected={requirements.requiredFeatures} onToggle={toggleFeature} />
             {requirements.requiredFeatures.includes('Other') && (
@@ -426,6 +492,9 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
                 <SolutionInput id={id('otherFeature')} label="Other feature" value={requirements.otherFeature} onChange={(v) => setReq('otherFeature', v)} placeholder="Describe the feature you need" />
               </div>
             )}
+            <div className="sm:col-span-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">
+              Application and plan compatibility is assessed before acceptance. Selecting App Starter does not guarantee that every application or usage profile will fit its allocation; SMEsCloud may recommend a higher plan.
+            </div>
           </div>
         )}
 
@@ -464,6 +533,8 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
             )}
             <SolutionSelect id={id('workingHours')} label="Working hours" value={requirements.workingHours} options={WORKING_HOURS_OPTIONS} placeholder="Select working hours" onChange={(v) => setReq('workingHours', v)} />
             <SolutionSelect id={id('administrators')} label="Administrators" value={requirements.administrators} options={ADMINISTRATOR_OPTIONS} placeholder="Select administrator count" onChange={(v) => setReq('administrators', v)} />
+            <SolutionInput id={id('administratorName')} label="Primary application administrator" required value={requirements.administratorName} onChange={(v) => setReq('administratorName', v)} error={errors['requirements.administratorName']} placeholder="Administrator name" />
+            <SolutionInput id={id('administratorEmail')} label="Administrator email" required type="email" inputMode="email" value={requirements.administratorEmail} onChange={(v) => setReq('administratorEmail', v)} error={errors['requirements.administratorEmail']} placeholder="admin@company.com" />
             <SolutionSelect
               id={id('sso')}
               label="Single Sign-On (SSO)"
@@ -556,7 +627,7 @@ export function RequirementsWizard({ defaultApplication }: { solution: string; d
 
         {step === 4 && (
           <div className="space-y-6 text-sm leading-7 text-slate-600">
-            <p>Review your selected requirements before submitting for review. Final pricing and scope will be confirmed by SMEsCloud after the assessment.</p>
+            <p>Review your selected requirements before submitting. The advertised monthly price is informational until application compatibility, resource policy, backup scope and service terms have been reviewed and accepted by SMEsCloud.</p>
             <SolutionReviewSummary groups={reviewGroups} />
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
               <ContactDetailsSection idPrefix="wizard" value={contact} errors={errors} onChange={setContactField} legend="Contact details" />

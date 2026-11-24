@@ -9,6 +9,7 @@ import {
   storageToGb,
   type ManagedHostingComponent
 } from '../lib/dolibarr/project-extra-fields';
+import type { MahRequirementsV2 } from '../lib/managed-application-hosting';
 
 const submissionId = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -133,6 +134,18 @@ describe('Managed Application Hosting Dolibarr extra fields', () => {
     expect(JSON.parse(String(fields.options_workload_definition_json))).toEqual(components);
   });
 
+  it('stores a complete Helm request without inventing component resources', () => {
+    const requirements: MahRequirementsV2 = {
+      schemaVersion: 2, deploymentMethod: 'helm',
+      application: { name: 'Plane', description: '', category: 'Project management', environment: 'Production', expectedUsers: '50', preferredDomain: 'plane.example.com', externalDependencies: '' },
+      helm: { sourceType: 'oci', repositoryUrl: '', ociReference: 'oci://ghcr.io/acme/charts/plane', chartName: '', chartVersion: '1.2.3', applicationVersion: '', documentationUrl: '', valuesFileReferenceUrl: '', configurationNotes: '', secretReferences: ['plane-secrets'], persistentStorage: '50 GiB', ingressTlsExpectations: 'TLS required', externalDataDependencies: 'PostgreSQL' },
+      components: [], dependencies: [], operationalRequirements: { backupRequirement: 'Required', additionalRequirements: 'Review HA' }
+    };
+    const fields = mapManagedApplicationHostingProject(requirements, submissionId);
+    expect(fields).toMatchObject({ options_component_count: 0, options_total_requested_cpu: 0, options_total_requested_memory_gb: 0 });
+    expect(JSON.parse(String(fields.options_workload_definition_json))).toEqual(requirements);
+  });
+
   it('maps requested task fields and leaves provisioning fields untouched', () => {
     const fields = mapManagedApplicationHostingComponent({
       id: 'component-123', name: 'API', componentType: 'Web Service', customComponentType: null,
@@ -180,6 +193,19 @@ describe('Managed Application Hosting Dolibarr extra fields', () => {
     expect(fields.options_component_status).toBe('requested');
     expect(fields).not.toHaveProperty('options_component_requested_storage_value');
     expect(fields).not.toHaveProperty('options_component_requested_storage_unit');
+  });
+
+  it('does not map a fake port for a modern background worker', () => {
+    const fields = mapManagedApplicationHostingComponent({
+      id: 'worker-1', name: 'Worker', componentType: 'Worker', customComponentType: null,
+      containerImage: 'ghcr.io/acme/worker:1.0.0', command: '', arguments: '', replicas: 2,
+      cpuRequest: 0.25, cpuLimit: 0.5, memoryRequestGiB: 0.5, memoryLimitGiB: 1,
+      port: null, protocol: null, storage: null, readinessEndpoint: '', livenessEndpoint: '',
+      environmentVariables: [], secretReferences: ['worker-secrets'], publiclyAccessible: false,
+      publicHostname: '', publicPath: '', dependencyComponentIds: [], schedule: '', initializationNotes: ''
+    });
+    expect(fields).not.toHaveProperty('options_container_port');
+    expect(fields.options_component_requested_cpu).toBe(0.25);
   });
 
   it('converts MB and TB to GB using binary units', () => {

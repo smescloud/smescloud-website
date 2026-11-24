@@ -1,7 +1,5 @@
 import type { EnquiryFormType } from './dolibarr/enquiries';
 import {
-  HOSTING_COMPONENT_TYPES,
-  HOSTING_STORAGE_UNITS,
   MBA_ACCESS_SCOPES,
   MBA_ADMINISTRATOR_OPTIONS,
   MBA_APPLICATIONS,
@@ -22,9 +20,10 @@ import {
   NAMESPACE_ACCESS_MODES,
   NAMESPACE_CPU_OPTIONS,
   NAMESPACE_MEMORY_OPTIONS,
-  NAMESPACE_STORAGE_OPTIONS,
-  type ManagedHostingComponent
+  NAMESPACE_STORAGE_OPTIONS
 } from './dolibarr/project-extra-fields';
+import { validateMahRequirements } from './managed-application-hosting';
+import { businessApplicationPlans, getBusinessApplicationPlan } from './pricing';
 
 type ValidationResult = { requirements?: Record<string, unknown>; errors: Record<string, string> };
 
@@ -75,11 +74,47 @@ function optionalPositiveIntegerString(
 function validateManagedBusinessApplications(value: unknown): ValidationResult {
   const errors: Record<string, string> = {};
   if (!isRecord(value)) return { errors: { requirements: 'Requirements are required.' } };
+  const hostingPlanId = requiredEnum(value, 'hostingPlanId', businessApplicationPlans.map((plan) => plan.id), errors);
+  const selectedPlan = getBusinessApplicationPlan(hostingPlanId);
+  const hostingPlanName = optionalString(value, 'hostingPlanName', 100, errors);
+  if (!hostingPlanName) errors['requirements.hostingPlanName'] = 'hostingPlanName is required.';
+  else if (selectedPlan && hostingPlanName !== selectedPlan.name) errors['requirements.hostingPlanName'] = 'hostingPlanName does not match the selected plan.';
+  const advertisedMonthlyPriceCents = value.advertisedMonthlyPriceCents;
+  if (!Number.isSafeInteger(advertisedMonthlyPriceCents) || Number(advertisedMonthlyPriceCents) < 0) {
+    errors['requirements.advertisedMonthlyPriceCents'] = 'advertisedMonthlyPriceCents must be a non-negative integer.';
+  } else if (selectedPlan && advertisedMonthlyPriceCents !== selectedPlan.monthlyPriceCents) {
+    errors['requirements.advertisedMonthlyPriceCents'] = 'advertisedMonthlyPriceCents does not match the selected plan.';
+  }
+  const currency = requiredEnum(value, 'currency', ['EUR'], errors);
+  const billingPeriod = requiredEnum(value, 'billingPeriod', ['monthly'], errors);
+  if (value.vatExclusive !== true) errors['requirements.vatExclusive'] = 'vatExclusive must be true.';
+  const customerType = requiredEnum(value, 'customerType', ['direct', 'agency'], errors);
+  const agencyEndCustomerReference = optionalString(value, 'agencyEndCustomerReference', 500, errors);
+  const administratorName = optionalString(value, 'administratorName', 200, errors);
+  if (!administratorName) errors['requirements.administratorName'] = 'administratorName is required.';
+  const administratorEmail = optionalString(value, 'administratorEmail', 254, errors);
+  if (!administratorEmail) errors['requirements.administratorEmail'] = 'administratorEmail is required.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(administratorEmail)) errors['requirements.administratorEmail'] = 'administratorEmail must be a valid email address.';
+  const intendedApplication = requiredEnum(value, 'intendedApplication', MBA_APPLICATIONS, errors);
+  const otherApplication = optionalString(value, 'otherApplication', 200, errors);
+  if (intendedApplication === 'Another application' && !otherApplication) {
+    errors['requirements.otherApplication'] = 'otherApplication is required when requesting another application.';
+  }
   const output: Record<string, unknown> = {
+    hostingPlanId,
+    hostingPlanName,
+    advertisedMonthlyPriceCents,
+    currency,
+    billingPeriod,
+    vatExclusive: value.vatExclusive === true,
+    customerType,
+    agencyEndCustomerReference: customerType === 'agency' ? agencyEndCustomerReference : '',
+    administratorName,
+    administratorEmail,
     businessType: optionalEnum(value, 'businessType', MBA_BUSINESS_TYPES, errors),
     otherBusinessType: optionalString(value, 'otherBusinessType', 200, errors),
-    intendedApplication: optionalEnum(value, 'intendedApplication', MBA_APPLICATIONS, errors),
-    otherApplication: optionalString(value, 'otherApplication', 200, errors),
+    intendedApplication,
+    otherApplication,
     existingApplication: optionalEnum(value, 'existingApplication', MBA_EXISTING_APPLICATIONS, errors),
     currentApplication: optionalString(value, 'currentApplication', 255, errors),
     users: optionalPositiveIntegerString(value, 'users', errors),
@@ -160,81 +195,9 @@ function validateManagedKubernetesNamespace(value: unknown): ValidationResult {
   return { requirements: output, errors };
 }
 
-function positiveNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
-}
-
 function validateManagedApplicationHosting(value: unknown): ValidationResult {
-  const errors: Record<string, string> = {};
-  if (!isRecord(value)) return { errors: { requirements: 'Requirements are required.' } };
-  if (!Array.isArray(value.components) || value.components.length === 0) {
-    return { errors: { 'requirements.components': 'At least one component is required.' } };
-  }
-  if (value.components.length > 30) return { errors: { 'requirements.components': 'No more than 30 components are allowed.' } };
-
-  const components: ManagedHostingComponent[] = [];
-  const sourceIds = new Set<string>();
-  value.components.forEach((raw, index) => {
-    const prefix = `requirements.components.${index}`;
-    if (!isRecord(raw)) {
-      errors[prefix] = 'Component must be an object.';
-      return;
-    }
-    const getText = (key: string, max: number): string => {
-      if (typeof raw[key] !== 'string') {
-        errors[`${prefix}.${key}`] = `${key} must be text.`;
-        return '';
-      }
-      const text = raw[key].trim();
-      if (!text) errors[`${prefix}.${key}`] = `${key} is required.`;
-      if (text.length > max) errors[`${prefix}.${key}`] = `${key} is too long.`;
-      return text.slice(0, max);
-    };
-    const id = getText('id', 200);
-    if (sourceIds.has(id)) errors[`${prefix}.id`] = 'Component IDs must be unique within a submission.';
-    sourceIds.add(id);
-    const name = getText('name', 255);
-    const componentType = getText('componentType', 100);
-    if (!HOSTING_COMPONENT_TYPES.includes(componentType as never)) errors[`${prefix}.componentType`] = 'componentType has an unsupported value.';
-    let customComponentType: string | null = null;
-    if (componentType === 'Other') customComponentType = getText('customComponentType', 255);
-    else if (raw.customComponentType !== null && raw.customComponentType !== undefined && typeof raw.customComponentType !== 'string') {
-      errors[`${prefix}.customComponentType`] = 'customComponentType must be text or null.';
-    }
-    const containerImage = getText('containerImage', 1000);
-    const port = positiveNumber(raw.port);
-    if (!port || !Number.isSafeInteger(port) || port > 65535) errors[`${prefix}.port`] = 'port must be a whole number from 1 to 65535.';
-    const replicas = positiveNumber(raw.replicas);
-    if (!replicas || !Number.isSafeInteger(replicas)) errors[`${prefix}.replicas`] = 'replicas must be a positive whole number.';
-    const cpu = positiveNumber(raw.cpu);
-    if (!cpu) errors[`${prefix}.cpu`] = 'cpu must be a positive number.';
-    const memory = positiveNumber(raw.memory);
-    if (!memory) errors[`${prefix}.memory`] = 'memory must be a positive number.';
-    if (typeof raw.publiclyAccessible !== 'boolean') errors[`${prefix}.publiclyAccessible`] = 'publiclyAccessible must be true or false.';
-
-    let storage: ManagedHostingComponent['storage'] = null;
-    if (raw.storage !== null && raw.storage !== undefined) {
-      if (!isRecord(raw.storage)) errors[`${prefix}.storage`] = 'storage must be an object or null.';
-      else {
-        const storageValue = positiveNumber(raw.storage.value);
-        const unit = raw.storage.unit;
-        if (!storageValue) errors[`${prefix}.storage.value`] = 'storage value must be a positive number.';
-        if (typeof unit !== 'string' || !HOSTING_STORAGE_UNITS.includes(unit as never)) errors[`${prefix}.storage.unit`] = 'storage unit must be MB, GB, or TB.';
-        if (storageValue && typeof unit === 'string' && HOSTING_STORAGE_UNITS.includes(unit as never)) {
-          storage = { value: storageValue, unit: unit as 'MB' | 'GB' | 'TB' };
-        }
-      }
-    }
-
-    if (!Object.keys(errors).some((key) => key === prefix || key.startsWith(`${prefix}.`))) {
-      components.push({
-        id, name, componentType: componentType as ManagedHostingComponent['componentType'], customComponentType,
-        containerImage, port: port!, replicas: replicas!, cpu: cpu!, memory: memory!, storage,
-        publiclyAccessible: raw.publiclyAccessible as boolean
-      });
-    }
-  });
-  return { requirements: { components }, errors };
+  const result = validateMahRequirements(value);
+  return { requirements: result.requirements as unknown as Record<string, unknown> | undefined, errors: result.errors };
 }
 
 export function validateServiceRequirements(formType: EnquiryFormType, value: unknown): ValidationResult {

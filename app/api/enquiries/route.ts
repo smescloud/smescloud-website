@@ -6,6 +6,7 @@ import { validateServiceRequirements } from '../../../lib/enquiry-validation';
 import { errorCategory, logSubmissionEvent } from '../../../lib/submission-log';
 import { sendContactEmail } from '../../../lib/email';
 import { verifyTurnstileToken } from '../../../lib/turnstile';
+import { containsPotentialSecret } from '../../../lib/managed-application-hosting';
 
 export const runtime = 'nodejs';
 
@@ -96,6 +97,9 @@ function validate(data: RawPayload, generatedSubmissionId: string): {
   if (formType === 'contact') {
     if (!message) errors.message = 'Please tell us how we can help.';
     if (!preferredContactMethod) errors.preferredContactMethod = 'Please select your preferred contact method.';
+  }
+  if (formType === 'managed-application-hosting' && message && containsPotentialSecret(message)) {
+    errors.message = 'Do not submit passwords, tokens, private keys, kubeconfigs, or other secret values.';
   }
   if (data.privacyConsent !== true) errors.privacyConsent = 'You must agree to the privacy policy.';
 

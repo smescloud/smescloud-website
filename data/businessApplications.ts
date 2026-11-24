@@ -35,12 +35,25 @@ export const businessApplications: BusinessApplication[] = [
     ],
     notes: [
       'Migrations are handled as part of requirements intake.',
-      'Backups are included according to the selected protection plan.',
+      'Backup and restore scope is confirmed in the accepted order.',
       'SSO availability is assessed during the deployment review.'
     ],
     documentationUrl: 'https://www.espocrm.com/documentation/',
     ctaLabel: 'Request EspoCRM in the wizard',
     ctaValue: 'espocrm'
+  },
+  {
+    id: 'twenty',
+    title: 'Twenty CRM',
+    description: 'A modern CRM for customer records, pipelines and collaborative sales workflows.',
+    status: 'available',
+    profile: 'Suitable for teams that want a modern CRM interface and flexible customer data workflows.',
+    functions: ['People and company records', 'Opportunity pipelines', 'Tasks and team workflows', 'Extensible CRM data model'],
+    whatWeConfigure: ['Application deployment and infrastructure', 'HTTPS and domain configuration', 'Monitoring and alerting', 'Initial platform availability verification'],
+    notes: ['Application licensing and SSO compatibility are reviewed before acceptance.', 'Migration and application configuration are separately scoped where required.'],
+    documentationUrl: 'https://docs.twenty.com/',
+    ctaLabel: 'Request Twenty CRM in the wizard',
+    ctaValue: 'twenty'
   },
   {
     id: 'dolibarr',
@@ -64,12 +77,24 @@ export const businessApplications: BusinessApplication[] = [
     ],
     notes: [
       'Migrations are handled as part of requirements intake.',
-      'Backups are included according to the selected protection plan.',
+      'Backup and restore scope is confirmed in the accepted order.',
       'SSO availability is assessed during the deployment review.'
     ],
     documentationUrl: 'https://wiki.dolibarr.org/index.php/Main_Page',
     ctaLabel: 'Request Dolibarr in the wizard',
     ctaValue: 'dolibarr'
+  },
+  {
+    id: 'other-application',
+    title: 'Other Application',
+    description: 'Request assessment of another compatible business application.',
+    status: 'available',
+    profile: 'For organizations or agencies that need an application outside the published catalog.',
+    functions: ['Compatibility review', 'Resource assessment', 'Deployment scope review', 'Operational responsibility review'],
+    whatWeConfigure: ['Approved deployment and infrastructure', 'HTTPS and domain configuration', 'Infrastructure monitoring', 'Initial availability verification'],
+    notes: ['Acceptance is subject to security, licensing, architecture and operational compatibility assessment.'],
+    ctaLabel: 'Request another application in the wizard',
+    ctaValue: 'other'
   },
   {
     id: 'business-workspace',

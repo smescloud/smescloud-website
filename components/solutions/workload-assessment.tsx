@@ -1,186 +1,239 @@
 'use client';
 
-import { type FormEvent, useRef, useState } from 'react';
+import { type FormEvent, type InputHTMLAttributes, type ReactNode, useRef, useState } from 'react';
+import { Boxes, PackageOpen, ShieldAlert } from 'lucide-react';
 import {
-  CountrySelect,
-  SolutionHoneypot,
-  SolutionPrivacyConsent,
-  SolutionStatusBanner,
-  SolutionSubmitButton,
-  validateContactDetails
+  CountrySelect, SolutionHoneypot, SolutionPrivacyConsent, SolutionStatusBanner,
+  SolutionSubmitButton, validateContactDetails
 } from '../forms/solution-form';
 import { createEnquirySubmissionId, getEnquiryMetadata, submitWebsiteEnquiry } from '../../lib/enquiry-client';
 import { useTurnstile } from '../forms/turnstile-widget';
+import {
+  MAH_BACKUP_REQUIREMENTS, MAH_COMPONENT_TYPES, MAH_ENVIRONMENTS, MAH_STORAGE_ACCESS_MODES,
+  isPrivateByDefaultComponent, validateMahRequirements, type MahApplication, type MahComponent,
+  type MahComponentType, type MahDependency, type MahHelmRequirements, type MahRequirementsV2
+} from '../../lib/managed-application-hosting';
 
-type ComponentType = 'Web Service' | 'Database' | 'Worker' | 'Cache / Queue' | 'Storage' | 'Other';
-type StorageUnit = 'MB' | 'GB' | 'TB';
-type FormState = { name: string; componentType: ComponentType | ''; customComponentType: string; containerImage: string; port: string; replicas: string; cpu: string; memory: string; storageValue: string; storageUnit: StorageUnit; publiclyAccessible: boolean };
-type SavedComponent = { id: string; name: string; componentType: ComponentType; customComponentType: string | null; containerImage: string; port: number; replicas: number; cpu: number; memory: number; storage: { value: number; unit: StorageUnit } | null; publiclyAccessible: boolean };
-type Draft = { id: string; form: FormState; errors: Record<string, string>; editingId: string | null };
-type EnquiryFormState = { fullName: string; businessName: string; email: string; country: string; phone: string; message: string; privacyConsent: boolean; honeypot: string };
+type Method = 'helm' | 'images';
+type ContactState = { fullName: string; businessName: string; email: string; country: string; phone: string; message: string; privacyConsent: boolean; honeypot: string };
+type ComponentDraft = {
+  name: string; componentType: MahComponentType | ''; customComponentType: string; containerImage: string;
+  command: string; arguments: string; replicas: string; cpuRequest: string; cpuLimit: string;
+  memoryRequestGiB: string; memoryLimitGiB: string; port: string; protocol: 'TCP' | 'UDP';
+  storageSizeGiB: string; mountPath: string; accessMode: '' | typeof MAH_STORAGE_ACCESS_MODES[number];
+  readinessEndpoint: string; livenessEndpoint: string; environmentVariables: string; secretReferences: string;
+  publiclyAccessible: boolean; publicHostname: string; publicPath: string; schedule: string; initializationNotes: string;
+};
 
-const types: ComponentType[] = ['Web Service', 'Database', 'Worker', 'Cache / Queue', 'Storage', 'Other'];
-const emptyEnquiry = (): EnquiryFormState => ({ fullName: '', businessName: '', email: '', country: '', phone: '', message: '', privacyConsent: false, honeypot: '' });
-const emptyForm = (): FormState => ({ name: '', componentType: '', customComponentType: '', containerImage: '', port: '', replicas: '1', cpu: '', memory: '', storageValue: '', storageUnit: 'GB', publiclyAccessible: false });
-const draft = (form = emptyForm(), editingId: string | null = null): Draft => ({ id: `${Date.now()}-${Math.random()}`, form, errors: {}, editingId });
-const numeric = (value: string, decimals = false) => decimals ? value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1') : value.replace(/\D/g, '');
+const emptyApplication = (): MahApplication => ({ name: '', description: '', category: '', environment: 'Production', expectedUsers: '', preferredDomain: '', externalDependencies: '' });
+const emptyHelm = (): MahHelmRequirements => ({ sourceType: 'https', repositoryUrl: '', ociReference: '', chartName: '', chartVersion: '', applicationVersion: '', documentationUrl: '', valuesFileReferenceUrl: '', configurationNotes: '', secretReferences: [], persistentStorage: '', ingressTlsExpectations: '', externalDataDependencies: '' });
+const emptyComponent = (): ComponentDraft => ({ name: '', componentType: '', customComponentType: '', containerImage: '', command: '', arguments: '', replicas: '1', cpuRequest: '', cpuLimit: '', memoryRequestGiB: '', memoryLimitGiB: '', port: '', protocol: 'TCP', storageSizeGiB: '', mountPath: '', accessMode: '', readinessEndpoint: '', livenessEndpoint: '', environmentVariables: '', secretReferences: '', publiclyAccessible: false, publicHostname: '', publicPath: '', schedule: '', initializationNotes: '' });
+const emptyContact = (): ContactState => ({ fullName: '', businessName: '', email: '', country: '', phone: '', message: '', privacyConsent: false, honeypot: '' });
 
-function Icon({ kind }: { kind: string }) { return <span aria-hidden="true" className="flex h-full w-9 shrink-0 items-center justify-center border-r border-slate-200 text-brand-600">{kind === 'cpu' ? '⚙' : kind === 'memory' ? '▣' : kind === 'storage' ? '▤' : kind === 'port' ? '♧' : kind === 'replicas' ? '▱' : kind === 'image' ? '▣' : '◇'}</span>; }
-function ErrorMessage({ id, message }: { id: string; message?: string }) { return message ? <span id={id} role="alert" className="mt-1 block text-[10px] font-medium text-rose-600">{message}</span> : null; }
+function newId() { return typeof globalThis.crypto?.randomUUID === 'function' ? globalThis.crypto.randomUUID() : `component-${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+function lines(value: string) { return value.split(/\r?\n|,/).map((item) => item.trim()).filter(Boolean); }
+function envVars(value: string) { return value.split(/\r?\n/).map((item) => item.trim()).filter(Boolean).map((item) => { const at = item.indexOf('='); return at < 0 ? { name: item, value: '' } : { name: item.slice(0, at).trim(), value: item.slice(at + 1).trim() }; }); }
 
-function TextField({ id, label, kind, value, placeholder, hint, error, inputMode, type, onChange }: { id: string; label: string; kind: string; value: string; placeholder: string; hint: string; error?: string; inputMode?: 'text' | 'numeric' | 'decimal'; type?: string; onChange: (value: string) => void }) {
-  const errorId = `${id}-error`;
-  return <label htmlFor={id} className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-700">{label}</span><span className={`flex h-9 items-center overflow-hidden rounded-lg border bg-slate-50 focus-within:ring-2 ${error ? 'border-rose-400 focus-within:ring-rose-100' : 'border-slate-200 focus-within:border-brand-500 focus-within:ring-brand-100'}`}><Icon kind={kind} /><input id={id} name={id} type={type ?? 'text'} value={value} placeholder={placeholder} inputMode={inputMode} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} className="min-w-0 flex-1 bg-transparent px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400" /></span>{error ? <ErrorMessage id={errorId} message={error} /> : <span className="mt-1 block text-[10px] text-slate-500">{hint}</span>}</label>;
+function toComponent(form: ComponentDraft, id: string): MahComponent {
+  return {
+    id, name: form.name.trim(), componentType: form.componentType || 'Other',
+    customComponentType: form.componentType === 'Other' ? form.customComponentType.trim() : null,
+    containerImage: form.containerImage.trim(), command: form.command.trim(), arguments: form.arguments.trim(),
+    replicas: Number(form.replicas), cpuRequest: Number(form.cpuRequest), cpuLimit: form.cpuLimit ? Number(form.cpuLimit) : null,
+    memoryRequestGiB: Number(form.memoryRequestGiB), memoryLimitGiB: form.memoryLimitGiB ? Number(form.memoryLimitGiB) : null,
+    port: form.port ? Number(form.port) : null, protocol: form.port ? form.protocol : null,
+    storage: form.storageSizeGiB ? { sizeGiB: Number(form.storageSizeGiB), mountPath: form.mountPath.trim(), accessMode: form.accessMode || null } : null,
+    readinessEndpoint: form.readinessEndpoint.trim(), livenessEndpoint: form.livenessEndpoint.trim(),
+    environmentVariables: envVars(form.environmentVariables), secretReferences: lines(form.secretReferences),
+    publiclyAccessible: form.publiclyAccessible, publicHostname: form.publicHostname.trim(), publicPath: form.publicPath.trim(),
+    dependencyComponentIds: [], schedule: form.schedule.trim(), initializationNotes: form.initializationNotes.trim()
+  };
 }
 
-function SelectField({ id, label, kind, value, options, placeholder, hint, error, onChange }: { id: string; label: string; kind: string; value: string; options: string[]; placeholder?: string; hint: string; error?: string; onChange: (value: string) => void }) {
-  const errorId = `${id}-error`;
-  return <label htmlFor={id} className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-700">{label}</span><span className={`flex h-9 items-center overflow-hidden rounded-lg border bg-slate-50 focus-within:ring-2 ${error ? 'border-rose-400 focus-within:ring-rose-100' : 'border-slate-200 focus-within:border-brand-500 focus-within:ring-brand-100'}`}><Icon kind={kind} /><select id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined} className={`min-w-0 flex-1 appearance-none bg-transparent px-3 text-xs outline-none ${value ? 'text-slate-700' : 'text-slate-400'}`}>{placeholder && <option value="">{placeholder}</option>}{options.map((option) => <option key={option}>{option}</option>)}</select><span aria-hidden="true" className="px-2 text-slate-400">⌄</span></span>{error ? <ErrorMessage id={errorId} message={error} /> : <span className="mt-1 block text-[10px] text-slate-500">{hint}</span>}</label>;
+function toDraft(component: MahComponent): ComponentDraft {
+  return {
+    name: component.name, componentType: component.componentType, customComponentType: component.customComponentType ?? '',
+    containerImage: component.containerImage, command: component.command, arguments: component.arguments,
+    replicas: String(component.replicas), cpuRequest: String(component.cpuRequest), cpuLimit: component.cpuLimit === null ? '' : String(component.cpuLimit),
+    memoryRequestGiB: String(component.memoryRequestGiB), memoryLimitGiB: component.memoryLimitGiB === null ? '' : String(component.memoryLimitGiB),
+    port: component.port === null ? '' : String(component.port), protocol: component.protocol ?? 'TCP',
+    storageSizeGiB: component.storage ? String(component.storage.sizeGiB) : '', mountPath: component.storage?.mountPath ?? '', accessMode: component.storage?.accessMode ?? '',
+    readinessEndpoint: component.readinessEndpoint, livenessEndpoint: component.livenessEndpoint,
+    environmentVariables: component.environmentVariables.map((item) => `${item.name}=${item.value}`).join('\n'), secretReferences: component.secretReferences.join('\n'),
+    publiclyAccessible: component.publiclyAccessible, publicHostname: component.publicHostname, publicPath: component.publicPath,
+    schedule: component.schedule, initializationNotes: component.initializationNotes
+  };
 }
 
-function validate(form: FormState) {
-  const errors: Record<string, string> = {};
-  if (!form.name.trim()) errors.name = 'Component name is required.';
-  if (!form.componentType) errors.componentType = 'Select a component type.';
-  if (form.componentType === 'Other' && !form.customComponentType.trim()) errors.customComponentType = 'Enter the component type.';
-  if (!form.containerImage.trim()) errors.containerImage = 'Container image is required.';
-  if (!/^\d+$/.test(form.port) || Number(form.port) < 1 || Number(form.port) > 65535) errors.port = 'Port must be between 1 and 65535.';
-  if (!/^\d+$/.test(form.replicas) || Number(form.replicas) < 1) errors.replicas = 'Replicas must be a whole number of at least 1.';
-  if (!/^\d*\.?\d+$/.test(form.cpu) || Number(form.cpu) <= 0) errors.cpu = 'CPU must be greater than 0.';
-  if (!/^\d*\.?\d+$/.test(form.memory) || Number(form.memory) <= 0) errors.memory = 'Memory must be greater than 0.';
-  if (form.storageValue && (!/^\d*\.?\d+$/.test(form.storageValue) || Number(form.storageValue) <= 0)) errors.storageValue = 'Storage must be greater than 0.';
-  return errors;
+function Label({ children, required, optional }: { children: ReactNode; required?: boolean; optional?: boolean }) { return <span className="mb-1.5 block text-xs font-semibold text-slate-700">{children}{required && <span className="text-rose-600"> *</span>}{optional && <span className="font-normal text-slate-400"> (optional)</span>}</span>; }
+function ErrorText({ message }: { message?: string }) { return message ? <span role="alert" className="mt-1 block text-[11px] font-medium text-rose-600">{message}</span> : null; }
+function Input({ id, label, value, onChange, error, required, optional, hint, ...props }: { id: string; label: string; value: string; onChange: (value: string) => void; error?: string; required?: boolean; optional?: boolean; hint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'value' | 'onChange'>) {
+  return <label htmlFor={id} className="block"><Label required={required} optional={optional}>{label}</Label><input id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} className={`h-10 w-full rounded-lg border bg-slate-50 px-3 text-sm text-slate-800 outline-none focus:ring-2 ${error ? 'border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-brand-500 focus:ring-brand-100'}`} {...props} />{error ? <ErrorText message={error} /> : hint ? <span className="mt-1 block text-[11px] text-slate-500">{hint}</span> : null}</label>;
 }
-
-function toSaved(form: FormState, id: string): SavedComponent { return { id, name: form.name.trim(), componentType: form.componentType as ComponentType, customComponentType: form.componentType === 'Other' ? form.customComponentType.trim() : null, containerImage: form.containerImage.trim(), port: Number(form.port), replicas: Number(form.replicas), cpu: Number(form.cpu), memory: Number(form.memory), storage: form.storageValue ? { value: Number(form.storageValue), unit: form.storageUnit } : null, publiclyAccessible: form.publiclyAccessible }; }
-function toForm(item: SavedComponent): FormState { return { name: item.name, componentType: item.componentType, customComponentType: item.customComponentType ?? '', containerImage: item.containerImage, port: String(item.port), replicas: String(item.replicas), cpu: String(item.cpu), memory: String(item.memory), storageValue: item.storage ? String(item.storage.value) : '', storageUnit: item.storage?.unit ?? 'GB', publiclyAccessible: item.publiclyAccessible }; }
+function Select({ id, label, value, onChange, options, labels, error, required, optional, hint }: { id: string; label: string; value: string; onChange: (value: string) => void; options: readonly string[]; labels?: readonly string[]; error?: string; required?: boolean; optional?: boolean; hint?: string }) {
+  return <label htmlFor={id} className="block"><Label required={required} optional={optional}>{label}</Label><select id={id} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} className={`h-10 w-full rounded-lg border bg-slate-50 px-3 text-sm outline-none focus:ring-2 ${error ? 'border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-brand-500 focus:ring-brand-100'}`}><option value="">Select an option</option>{options.map((option, index) => <option key={option} value={option}>{labels?.[index] ?? option}</option>)}</select>{error ? <ErrorText message={error} /> : hint ? <span className="mt-1 block text-[11px] text-slate-500">{hint}</span> : null}</label>;
+}
+function Textarea({ id, label, value, onChange, error, optional, hint, rows = 3 }: { id: string; label: string; value: string; onChange: (value: string) => void; error?: string; optional?: boolean; hint?: string; rows?: number }) {
+  return <label htmlFor={id} className="block"><Label optional={optional}>{label}</Label><textarea id={id} rows={rows} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} className={`w-full resize-y rounded-lg border bg-slate-50 px-3 py-2 text-sm leading-5 text-slate-800 outline-none focus:ring-2 ${error ? 'border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-brand-500 focus:ring-brand-100'}`} />{error ? <ErrorText message={error} /> : hint ? <span className="mt-1 block text-[11px] text-slate-500">{hint}</span> : null}</label>;
+}
+function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) { return <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_16px_50px_rgba(15,23,42,0.06)] sm:p-6"><h3 className="text-lg font-semibold text-slate-900">{title}</h3>{description && <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>}<div className="mt-5">{children}</div></div>; }
 
 export function WorkloadAssessment() {
   const security = useTurnstile();
   const submissionIdRef = useRef<string | null>(null);
-  const [drafts, setDrafts] = useState<Draft[]>([draft()]);
-  const [saved, setSaved] = useState<SavedComponent[]>([]);
+  const [method, setMethod] = useState<Method>('helm');
+  const [application, setApplication] = useState<MahApplication>(emptyApplication());
+  const [helm, setHelm] = useState<MahHelmRequirements>(emptyHelm());
+  const [backupRequirement, setBackupRequirement] = useState<typeof MAH_BACKUP_REQUIREMENTS[number]>('Need guidance');
+  const [additionalRequirements, setAdditionalRequirements] = useState('');
+  const [componentDraft, setComponentDraft] = useState<ComponentDraft>(emptyComponent());
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [components, setComponents] = useState<MahComponent[]>([]);
+  const [dependencies, setDependencies] = useState<MahDependency[]>([]);
+  const [dependencyDraft, setDependencyDraft] = useState({ sourceComponentId: '', targetComponentId: '', description: '' });
+  const [requirementErrors, setRequirementErrors] = useState<Record<string, string>>({});
+  const [componentErrors, setComponentErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState('');
-  const [enquiry, setEnquiry] = useState<EnquiryFormState>(emptyEnquiry());
-  const [enquiryErrors, setEnquiryErrors] = useState<Record<string, string>>({});
-  const [enquiryStatus, setEnquiryStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
-  const [enquiryMessage, setEnquiryMessage] = useState('');
-  const [enquiryReference, setEnquiryReference] = useState('');
-  const update = (id: string, field: keyof FormState, value: string | boolean) => { setDrafts((current) => current.map((item) => item.id === id ? { ...item, form: { ...item.form, [field]: value }, errors: { ...item.errors, [field]: '' } } : item)); setNotice(''); };
-  const setType = (id: string, value: string) => update(id, 'componentType', value);
-  const save = (item: Draft) => { const errors = validate(item.form); if (Object.keys(errors).length) { setDrafts((current) => current.map((draftItem) => draftItem.id === item.id ? { ...draftItem, errors } : draftItem)); setNotice('Please correct the highlighted fields before adding this component.'); return; } const component = toSaved(item.form, item.editingId ?? draft().id); setSaved((current) => item.editingId ? current.map((savedItem) => savedItem.id === component.id ? component : savedItem) : [...current, component]); setDrafts((current) => current.map((draftItem) => draftItem.id === item.id ? { ...draftItem, form: emptyForm(), errors: {}, editingId: null } : draftItem)); setNotice(`${component.name} ${item.editingId ? 'updated' : 'added'} to your application stack.`); };
-  const clear = (id: string) => setDrafts((current) => current.map((item) => item.id === id ? { ...item, form: emptyForm(), errors: {}, editingId: null } : item));
+  const [contact, setContact] = useState<ContactState>(emptyContact());
+  const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [reference, setReference] = useState('');
 
-  const updateEnquiry = (field: keyof EnquiryFormState, value: string | boolean) => {
-    setEnquiry((current) => ({ ...current, [field]: value }));
-    setEnquiryErrors((current) => ({ ...current, [field]: '' }));
+  const error = (path: string) => requirementErrors[path];
+  const updateApplication = (key: keyof MahApplication, value: string) => { setApplication((current) => ({ ...current, [key]: value })); setRequirementErrors((current) => ({ ...current, [`requirements.application.${key}`]: '' })); };
+  const updateHelm = <K extends keyof MahHelmRequirements>(key: K, value: MahHelmRequirements[K]) => { setHelm((current) => ({ ...current, [key]: value })); setRequirementErrors((current) => ({ ...current, [`requirements.helm.${key}`]: '' })); };
+  const updateComponent = <K extends keyof ComponentDraft>(key: K, value: ComponentDraft[K]) => { setComponentDraft((current) => ({ ...current, [key]: value })); setComponentErrors((current) => ({ ...current, [key]: '' })); };
+  const updateContact = (key: keyof ContactState, value: string | boolean) => { setContact((current) => ({ ...current, [key]: value })); setContactErrors((current) => ({ ...current, [key]: '' })); };
+
+  const requirements = (): MahRequirementsV2 => ({ schemaVersion: 2, deploymentMethod: method, application, helm: method === 'helm' ? helm : null, components: method === 'images' ? components : [], dependencies: method === 'images' ? dependencies : [], operationalRequirements: { backupRequirement, additionalRequirements } });
+
+  const saveComponent = () => {
+    const id = editingId ?? newId();
+    const component = toComponent(componentDraft, id);
+    const result = validateMahRequirements({ schemaVersion: 2, deploymentMethod: 'images', application: { ...emptyApplication(), name: 'Validation' }, helm: null, components: [component], dependencies: [], operationalRequirements: { backupRequirement: 'Need guidance', additionalRequirements: '' } });
+    const errors: Record<string, string> = {};
+    Object.entries(result.errors).forEach(([path, message]) => { const match = path.match(/^requirements\.components\.0\.(.+)$/); if (match) errors[match[1]] = message; });
+    if (Object.keys(errors).length) { setComponentErrors(errors); setNotice('Please correct the highlighted component fields.'); return; }
+    setComponents((current) => editingId ? current.map((item) => item.id === editingId ? component : item) : [...current, component]);
+    setComponentDraft(emptyComponent()); setEditingId(null); setComponentErrors({}); setNotice(`${component.name} ${editingId ? 'updated' : 'added'} successfully.`);
+  };
+  const removeComponent = (id: string) => { setComponents((current) => current.filter((item) => item.id !== id)); setDependencies((current) => current.filter((item) => item.sourceComponentId !== id && item.targetComponentId !== id)); if (editingId === id) { setEditingId(null); setComponentDraft(emptyComponent()); } };
+  const addDependency = () => {
+    const { sourceComponentId, targetComponentId, description } = dependencyDraft;
+    if (!sourceComponentId || !targetComponentId || sourceComponentId === targetComponentId) { setNotice('Choose two different components for the dependency.'); return; }
+    if (dependencies.some((item) => item.sourceComponentId === sourceComponentId && item.targetComponentId === targetComponentId)) { setNotice('That dependency is already listed.'); return; }
+    setDependencies((current) => [...current, { sourceComponentId, targetComponentId, description: description.trim() }]);
+    setDependencyDraft({ sourceComponentId: '', targetComponentId: '', description: '' }); setNotice('Dependency added. It describes a configuration need, not guaranteed startup ordering.');
   };
 
-  // A draft counts as unsaved work when it holds any value or edits a saved component.
-  const isDraftDirty = (item: Draft): boolean => {
-    if (item.editingId) return true;
-    const baseline = emptyForm();
-    return (Object.keys(baseline) as (keyof FormState)[]).some((key) => item.form[key] !== baseline[key]);
-  };
-
-  const validateEnquiry = () =>
-    validateContactDetails(
-      { fullName: enquiry.fullName, businessName: enquiry.businessName, email: enquiry.email, country: enquiry.country, phone: enquiry.phone, message: enquiry.message },
-      enquiry.privacyConsent
-    );
-
-  const handleEnquirySubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (enquiryStatus === 'sending') return;
-
-    if (saved.length === 0) {
-      setEnquiryStatus('error');
-      setEnquiryMessage('Please add at least one component before submitting your workload.');
-      return;
-    }
-    if (drafts.some(isDraftDirty)) {
-      setEnquiryStatus('error');
-      setEnquiryMessage('Add or update the current component before submitting.');
-      return;
-    }
-
-    const nextErrors = validateEnquiry();
-    setEnquiryErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      setEnquiryStatus('error');
-      setEnquiryMessage('Please correct the highlighted fields and try again.');
-      return;
-    }
-
-    if (!security.token) {
-      setEnquiryStatus('error');
-      setEnquiryMessage('Please complete the security verification and try again.');
-      return;
-    }
-
-    setEnquiryStatus('sending');
-    setEnquiryMessage('');
-    setEnquiryReference('');
-
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); if (status === 'sending') return;
+    const validation = validateMahRequirements(requirements());
+    const nextContactErrors = validateContactDetails(contact, contact.privacyConsent);
+    setRequirementErrors(validation.errors); setContactErrors(nextContactErrors);
+    const baseline = emptyComponent();
+    const dirtyDraft = editingId || (Object.keys(baseline) as (keyof ComponentDraft)[]).some((key) => componentDraft[key] !== baseline[key]);
+    if (method === 'images' && dirtyDraft) { setStatus('error'); setStatusMessage('Add or clear the component currently being edited before submitting.'); return; }
+    if (Object.keys(validation.errors).length || Object.keys(nextContactErrors).length) { setStatus('error'); setStatusMessage('Please correct the highlighted fields and try again.'); return; }
+    if (!security.token) { setStatus('error'); setStatusMessage('Please complete the security verification and try again.'); return; }
+    setStatus('sending'); setStatusMessage(''); setReference('');
     try {
       submissionIdRef.current ??= createEnquirySubmissionId();
-      const result = await submitWebsiteEnquiry({
-        formType: 'managed-application-hosting',
-        fullName: enquiry.fullName,
-        businessName: enquiry.businessName,
-        email: enquiry.email,
-        country: enquiry.country,
-        phone: enquiry.phone,
-        solution: 'Managed Application Hosting',
-        message: enquiry.message,
-        privacyConsent: enquiry.privacyConsent,
-        honeypot: enquiry.honeypot,
-        turnstileToken: security.token,
-        submissionId: submissionIdRef.current,
-        requirements: { components: saved },
-        ...getEnquiryMetadata()
-      });
-
-      if (!result.ok) {
-        setEnquiryErrors(result.errors ?? {});
-        setEnquiryStatus('error');
-        setEnquiryMessage(result.message || 'We could not submit your request. Please try again.');
-        return;
-      }
-
-      setEnquiryStatus('success');
-      setEnquiryReference(result.reference ?? '');
-      setEnquiryMessage('');
-      submissionIdRef.current = null;
-    } catch {
-      setEnquiryStatus('error');
-      setEnquiryMessage('We could not submit your request. Please try again.');
-    } finally {
-      security.reset();
-    }
+      const result = await submitWebsiteEnquiry({ formType: 'managed-application-hosting', fullName: contact.fullName, businessName: contact.businessName, email: contact.email, country: contact.country, phone: contact.phone, solution: 'Managed Application Hosting', message: contact.message, privacyConsent: contact.privacyConsent, honeypot: contact.honeypot, turnstileToken: security.token, submissionId: submissionIdRef.current, requirements: validation.requirements, ...getEnquiryMetadata() });
+      if (!result.ok) { setContactErrors(result.errors ?? {}); setRequirementErrors(result.errors ?? {}); setStatus('error'); setStatusMessage(result.message || 'We could not submit your request. Please try again.'); return; }
+      setStatus('success'); setReference(result.reference ?? ''); setStatusMessage(''); submissionIdRef.current = null;
+    } catch { setStatus('error'); setStatusMessage('We could not submit your request. Please try again.'); }
+    finally { security.reset(); }
   };
 
-  const renderEditor = (item: Draft, index: number) => {
-    const { form, errors } = item;
-    const id = (field: string) => `${item.id}-${field}`;
-    const set = (field: keyof FormState, value: string | boolean) => update(item.id, field, value);
-    return <form key={item.id} onSubmit={(event) => { event.preventDefault(); save(item); }} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6">
-      <div className="flex items-center justify-between gap-3"><div><h3 className="text-lg font-semibold text-slate-900">{item.editingId ? 'Edit Component' : index === 0 ? 'Add a Component' : `Component ${index + 1}`}</h3><p className="mt-1 text-xs text-slate-500">Enter the details for one application or service. You can add multiple components.</p></div>{index === 0 && <button type="button" onClick={() => setDrafts((current) => [...current, draft()])} className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-brand-300">+ Add Another Component</button>}</div>
-      <div className="mt-5 grid gap-x-4 gap-y-4 sm:grid-cols-2">
-        <TextField id={id('name')} label="Component Name" kind="name" value={form.name} placeholder="e.g. API, Frontend, Background Worker" hint="A short, recognizable name for this component" error={errors.name} onChange={(value) => set('name', value)} />
-        <SelectField id={id('componentType')} label="Component Type" kind="type" value={form.componentType} options={types} placeholder="Select component type" hint="Type of workload" error={errors.componentType} onChange={(value) => setType(item.id, value)} />
-        {form.componentType === 'Other' && <TextField id={id('customType')} label="Other Component Type" kind="type" value={form.customComponentType} placeholder="e.g. Message Broker, Scheduler, Search Engine" hint="Describe the component type" error={errors.customComponentType} onChange={(value) => set('customComponentType', value)} />}
-        <TextField id={id('image')} label="Container Image" kind="image" value={form.containerImage} placeholder="e.g. ghcr.io/yourorg/api:latest" hint="Image name and tag from your container registry" error={errors.containerImage} onChange={(value) => set('containerImage', value)} />
-        <TextField id={id('port')} label="Port" kind="port" value={form.port} placeholder="8080" hint="Container port the service listens on" error={errors.port} inputMode="numeric" onChange={(value) => set('port', numeric(value))} />
-        <TextField id={id('replicas')} label="Replicas" kind="replicas" value={form.replicas} placeholder="1" hint="Number of instances to run" error={errors.replicas} inputMode="numeric" onChange={(value) => set('replicas', numeric(value))} />
-        <TextField id={id('cpu')} label="CPU" kind="cpu" value={form.cpu} placeholder="e.g. 0.5" hint="vCPU per instance" error={errors.cpu} inputMode="decimal" onChange={(value) => set('cpu', numeric(value, true))} />
-        <TextField id={id('memory')} label="Memory (GB)" kind="memory" value={form.memory} placeholder="e.g. 2" hint="Memory per instance in GB" error={errors.memory} inputMode="decimal" onChange={(value) => set('memory', numeric(value, true))} />
-        <label className="block" htmlFor={id('storage')}><span className="mb-1.5 block text-xs font-semibold text-slate-700">Storage (Optional)</span><span className="flex h-9 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100"><Icon kind="storage" /><input id={id('storage')} value={form.storageValue} placeholder="50" inputMode="decimal" onChange={(event) => set('storageValue', numeric(event.target.value, true))} className="min-w-0 flex-1 bg-transparent px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400" /><select aria-label="Storage unit" value={form.storageUnit} onChange={(event) => set('storageUnit', event.target.value as StorageUnit)} className="h-full border-l border-slate-200 bg-transparent px-2 text-xs text-slate-700 outline-none"><option>MB</option><option>GB</option><option>TB</option></select></span>{errors.storageValue ? <ErrorMessage id={`${id('storage')}-error`} message={errors.storageValue} /> : <span className="mt-1 block text-[10px] text-slate-500">Persistent storage required?</span>}</label>
-        <div className="flex items-center justify-between gap-4 sm:col-span-2"><div className="flex items-center gap-2 text-xs text-slate-700"><span className="text-xl text-slate-500">◎</span><span><strong>Publicly accessible</strong><span className="block text-[10px] text-slate-500">Should this component be accessible from the internet?</span></span></div><button type="button" role="switch" aria-label="Publicly accessible" aria-checked={form.publiclyAccessible} onClick={() => set('publiclyAccessible', !form.publiclyAccessible)} className={`relative h-5 w-9 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${form.publiclyAccessible ? 'bg-brand-500' : 'bg-slate-300'}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm ${form.publiclyAccessible ? 'right-0.5' : 'left-0.5'}`} /></button></div>
-      </div>
-      <div className="mt-5 flex justify-end gap-3"><button type="button" onClick={() => clear(item.id)} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:border-slate-300">Clear</button><button type="submit" className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">{item.editingId ? 'Update Component' : 'Add Component'}</button></div>
-    </form>;
-  };
+  const componentOptions = components.map((item) => item.id);
+  const componentLabels = components.map((item) => item.name);
+  const sourceSummary = method === 'helm' ? (helm.sourceType === 'oci' ? helm.ociReference : [helm.repositoryUrl, helm.chartName].filter(Boolean).join(' / ')) : `${components.length} component${components.length === 1 ? '' : 's'}`;
 
-  return <section id="workload" className="py-16 sm:py-20"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"><div className="mx-auto max-w-3xl text-center"><p className="text-sm font-semibold uppercase tracking-[0.26em] text-brand-600">WORKLOAD ASSESSMENT</p><h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-slate-900 sm:text-4xl">Describe your workload</h2><p className="mt-2 text-sm text-slate-600 sm:text-base">Give us a few details and we&apos;ll translate it into a production-ready architecture.</p></div><div className="mt-8 grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)_12rem] lg:items-start"><aside className="relative hidden pt-2 lg:block"><div className="absolute left-4 top-7 h-[19rem] w-px bg-slate-200" /><div className="space-y-5">{[['1', 'Tell us about your component', 'Provide the basic details of each application or service.'], ['2', 'Add more components', 'Include databases, workers, queues and other services.'], ['3', 'Show the dependencies', 'Let us know how the components connect.'], ['4', 'Get your architecture', "We'll design a secure, scalable solution for production."]].map(([number, title, description], index) => <div key={number} className={`relative flex gap-4 rounded-xl p-2 ${index === 0 ? 'bg-brand-50' : ''}`}><span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${index === 0 ? 'bg-brand-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-600'}`}>{number}</span><div><p className="text-xs font-semibold text-slate-800">{title}</p><p className="mt-1 text-[11px] leading-4 text-slate-500">{description}</p></div></div>)}</div><div className="mt-6 rounded-xl bg-brand-50 p-3 text-xs text-brand-800"><p className="font-semibold">Not sure?</p><p className="mt-1 leading-4">No problem! Start with one component. You can add more details later.</p></div></aside><div className="space-y-4">{drafts.map(renderEditor)}{notice && <p role="status" className="text-xs font-medium text-brand-700">{notice}</p>}{saved.length > 0 && <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-4"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Added Components</p><div className="mt-3 space-y-2">{saved.map((item) => <div key={item.id} className="flex flex-col gap-3 rounded-xl border border-brand-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-semibold text-slate-900">{item.name} <span className="font-normal text-slate-500">({item.customComponentType || item.componentType})</span></p><p className="mt-1 truncate text-xs text-slate-600">{item.containerImage}</p><p className="mt-1 text-[11px] text-slate-500">Port {item.port} · {item.replicas} replica{item.replicas === 1 ? '' : 's'} · {item.cpu} vCPU · {item.memory} GB RAM{item.storage ? ` · ${item.storage.value} ${item.storage.unit} storage` : ''} · {item.publiclyAccessible ? 'Public' : 'Private'}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={() => setDrafts((current) => [...current, draft(toForm(item), item.id)])} className="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-brand-300">Edit</button><button type="button" onClick={() => setSaved((current) => current.filter((savedItem) => savedItem.id !== item.id))} className="rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50">Remove</button></div></div>)}</div></div>}</div><aside className="hidden space-y-2 lg:block"><p className="mb-3 text-xs font-semibold text-slate-800">Common Component Types</p>{[['Web Service', 'Handles HTTP requests (e.g. APIs, web apps)', 'bg-brand-50 text-brand-700'], ['Database', 'Stores application data (e.g. PostgreSQL, MySQL)', 'bg-emerald-50 text-emerald-700'], ['Worker', 'Processes background jobs (e.g. Celery, queue workers)', 'bg-violet-50 text-violet-700'], ['Cache / Queue', 'Supports message queues or caching (e.g. Redis, RabbitMQ)', 'bg-orange-50 text-orange-700'], ['Storage', 'Persistent file storage (e.g. shared volumes)', 'bg-rose-50 text-rose-700'], ['Other', 'Any other service or component', 'bg-purple-50 text-purple-700']].map(([title, description, tone]) => <div key={title} className={`rounded-xl p-3 ${tone}`}><p className="text-xs font-semibold">{title}</p><p className="mt-1 text-[10px] leading-4 opacity-80">{description}</p></div>)}</aside></div><div id="workload-submit" className="mt-8 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-6"><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-600">SUBMIT FOR REVIEW</p><h3 className="mt-2 text-xl font-semibold tracking-[-0.04em] text-slate-900">Submit workload for review</h3><p className="mt-1 text-xs leading-5 text-slate-500">Provide your contact details and we&apos;ll review the workload, dependencies and required production resources.</p><form onSubmit={handleEnquirySubmit} noValidate className="mt-5 space-y-4"><SolutionStatusBanner status={enquiryStatus} errorMessage={enquiryMessage} successMessage="Thanks. Your request has been received." reference={enquiryReference} /><div className="grid gap-x-4 gap-y-4 sm:grid-cols-2"><TextField id="workload-submit-fullName" label="Full Name" kind="name" value={enquiry.fullName} placeholder="John Doe" hint="Who should we contact about this workload?" error={enquiryErrors.fullName} onChange={(value) => updateEnquiry('fullName', value)} /><TextField id="workload-submit-businessName" label="Business Name" kind="name" value={enquiry.businessName} placeholder="Your company name" hint="The business this workload belongs to" error={enquiryErrors.businessName} onChange={(value) => updateEnquiry('businessName', value)} /><TextField id="workload-submit-email" label="Work Email" kind="mail" type="email" value={enquiry.email} placeholder="you@company.com" hint="We respond to this address" error={enquiryErrors.email} onChange={(value) => updateEnquiry('email', value)} /><CountrySelect id="workload-submit-country" required value={enquiry.country} onChange={(value) => updateEnquiry('country', value)} error={enquiryErrors.country} /><TextField id="workload-submit-phone" label="Phone (Optional)" kind="phone" type="tel" value={enquiry.phone} placeholder="+44 20 1234 5678" hint="Only if you prefer a call back" onChange={(value) => updateEnquiry('phone', value)} /></div><label htmlFor="workload-submit-message" className="block"><span className="mb-1.5 block text-xs font-semibold text-slate-700">Additional Notes (Optional)</span><span className="flex overflow-hidden rounded-lg border border-slate-200 bg-slate-50 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100"><textarea id="workload-submit-message" name="workload-submit-message" rows={3} maxLength={1000} value={enquiry.message} placeholder="Anything else we should know about this workload?" onChange={(event) => updateEnquiry('message', event.target.value)} className="min-w-0 flex-1 resize-y bg-transparent px-3 py-2 text-xs leading-5 text-slate-700 outline-none placeholder:text-slate-400" /></span></label><SolutionPrivacyConsent id="workload-submit-privacyConsent" checked={enquiry.privacyConsent} onChange={(checked) => updateEnquiry('privacyConsent', checked)} error={enquiryErrors.privacyConsent} /><SolutionHoneypot value={enquiry.honeypot} onChange={(value) => updateEnquiry('honeypot', value)} /><div className="mt-4">{security.widget}</div><div className="flex justify-end"><SolutionSubmitButton status={enquiryStatus} disabled={!security.token} /></div></form></div><div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-6"><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-brand-600">EXAMPLE</p><div className="mt-2 grid items-center gap-4 lg:grid-cols-[15rem_1fr]"><div><h3 className="text-xl font-semibold tracking-[-0.04em] text-slate-900">A typical application stack</h3><p className="mt-1 text-xs leading-4 text-slate-500">Here&apos;s an example of how components and dependencies work together.</p></div><div className="grid gap-2 sm:grid-cols-4 sm:items-center">{[['Frontend', 'Web Service', '2 replicas', 'bg-brand-50'], ['API', 'Web Service', '2 replicas', 'bg-emerald-50'], ['PostgreSQL', 'Database', '1 replica', 'bg-violet-50'], ['Worker', 'Background Job', '2 replicas', 'bg-orange-50']].map(([title, type, detail, tone], index) => <div key={title} className="flex items-center gap-2">{index > 0 && <span className="hidden text-xl text-slate-400 sm:block">→</span>}<div className={`min-w-0 flex-1 rounded-xl p-3 ${tone}`}><p className="text-xs font-semibold text-slate-800">{title}</p><p className="mt-1 text-[10px] text-slate-600">{type}</p><p className="text-[10px] text-slate-500">({detail})</p></div></div>)}</div></div></div></div></section>;
+  return <section id="workload" className="py-16 sm:py-20"><div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl text-center"><p className="text-sm font-semibold uppercase tracking-[0.26em] text-brand-600">WORKLOAD ASSESSMENT</p><h2 className="mt-3 text-3xl font-semibold tracking-[-0.05em] text-slate-900 sm:text-4xl">Describe your workload</h2><p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">Submit a Helm chart or describe your container images. Every request is reviewed for compatibility, security, resources, networking and pricing before anything is provisioned.</p></div>
+    <div className="mt-9 space-y-5">
+      <Panel title="1. Select a deployment method" description="Both methods are first-class Managed Application Hosting requests."><div className="grid gap-4 sm:grid-cols-2">{([
+        ['helm', PackageOpen, 'Deploy using Helm Chart', 'Provide an existing HTTPS repository chart or OCI chart reference and its configuration requirements.'],
+        ['images', Boxes, 'Deploy using Container Images', 'Describe one or more images, their resources, networking, storage and dependencies.']
+      ] as const).map(([value, Icon, title, description]) => <button key={value} type="button" onClick={() => { setMethod(value); setRequirementErrors({}); setStatusMessage(''); }} aria-pressed={method === value} className={`rounded-2xl border p-5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${method === value ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-200' : 'border-slate-200 bg-white hover:border-brand-300'}`}><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm"><Icon size={21} /></span><span className="mt-4 block text-base font-semibold text-slate-900">{title}</span><span className="mt-1 block text-xs leading-5 text-slate-600">{description}</span></button>)}</div></Panel>
+
+      <Panel title="2. Application information" description="Requested resources and exposure are assessment inputs, not guaranteed allocations."><div className="grid gap-4 sm:grid-cols-2">
+        <Input id="mah-app-name" label="Application name" required value={application.name} onChange={(v) => updateApplication('name', v)} error={error('requirements.application.name')} maxLength={200} />
+        <Select id="mah-environment" label="Preferred environment" required value={application.environment} onChange={(v) => updateApplication('environment', v)} options={MAH_ENVIRONMENTS} error={error('requirements.application.environment')} />
+        <Input id="mah-category" label="Application type / category" optional value={application.category} onChange={(v) => updateApplication('category', v)} maxLength={200} placeholder="CRM, SaaS platform, internal tool..." />
+        <Input id="mah-users" label="Expected users or concurrent load" optional value={application.expectedUsers} onChange={(v) => updateApplication('expectedUsers', v)} maxLength={500} placeholder="500 users, about 40 concurrent" />
+        <div className="sm:col-span-2"><Textarea id="mah-description" label="Application description" optional value={application.description} onChange={(v) => updateApplication('description', v)} error={error('requirements.application.description')} /></div>
+        <Input id="mah-domain" label="Preferred domain or hostname" optional value={application.preferredDomain} onChange={(v) => updateApplication('preferredDomain', v)} error={error('requirements.application.preferredDomain')} placeholder="app.example.com" />
+        <Input id="mah-external" label="External dependencies" optional value={application.externalDependencies} onChange={(v) => updateApplication('externalDependencies', v)} error={error('requirements.application.externalDependencies')} placeholder="Managed database, email API, object store..." />
+      </div></Panel>
+
+      {method === 'helm' ? <Panel title="3. Helm chart source and configuration" description="We record this reference for review. The public form never fetches, parses or executes the chart."><div className="grid gap-4 sm:grid-cols-2">
+        <Select id="mah-helm-source" label="Chart source type" required value={helm.sourceType} onChange={(v) => updateHelm('sourceType', v as 'https' | 'oci')} options={['https', 'oci']} labels={['Traditional HTTPS Helm repository', 'OCI Helm chart registry']} error={error('requirements.helm.sourceType')} />
+        {helm.sourceType === 'https' ? <><Input id="mah-repository" label="HTTPS Helm repository URL" required type="url" value={helm.repositoryUrl} onChange={(v) => updateHelm('repositoryUrl', v)} error={error('requirements.helm.repositoryUrl')} placeholder="https://helm.plane.so/" /><Input id="mah-chart-name" label="Chart name" required value={helm.chartName} onChange={(v) => updateHelm('chartName', v)} error={error('requirements.helm.chartName')} placeholder="plane-ce" /></> : <div className="sm:col-span-2"><Input id="mah-oci" label="OCI chart reference" required value={helm.ociReference} onChange={(v) => updateHelm('ociReference', v)} error={error('requirements.helm.ociReference')} placeholder="oci://ghcr.io/example-org/charts/example-app" /></div>}
+        <Input id="mah-chart-version" label="Exact chart version" required value={helm.chartVersion} onChange={(v) => updateHelm('chartVersion', v)} error={error('requirements.helm.chartVersion')} hint="Use a pinned version. latest is not accepted." />
+        <Input id="mah-app-version" label="Application version" optional value={helm.applicationVersion} onChange={(v) => updateHelm('applicationVersion', v)} />
+        <Input id="mah-docs" label="Documentation URL" optional type="url" value={helm.documentationUrl} onChange={(v) => updateHelm('documentationUrl', v)} error={error('requirements.helm.documentationUrl')} />
+        <Input id="mah-values-url" label="Values file reference URL" optional type="url" value={helm.valuesFileReferenceUrl} onChange={(v) => updateHelm('valuesFileReferenceUrl', v)} error={error('requirements.helm.valuesFileReferenceUrl')} hint="Reference only; it is not fetched during submission." />
+        <div className="sm:col-span-2"><Textarea id="mah-config-notes" label="Non-sensitive configuration notes" optional value={helm.configurationNotes} onChange={(v) => updateHelm('configurationNotes', v)} error={error('requirements.helm.configurationNotes')} /></div>
+        <Textarea id="mah-secret-refs" label="Required secret names / references" optional value={helm.secretReferences.join('\n')} onChange={(v) => updateHelm('secretReferences', lines(v))} error={error('requirements.helm.secretReferences')} hint="Names only, one per line. Never paste secret values." />
+        <Textarea id="mah-storage" label="Required persistent storage" optional value={helm.persistentStorage} onChange={(v) => updateHelm('persistentStorage', v)} error={error('requirements.helm.persistentStorage')} />
+        <Textarea id="mah-ingress" label="Domain, ingress and TLS expectations" optional value={helm.ingressTlsExpectations} onChange={(v) => updateHelm('ingressTlsExpectations', v)} error={error('requirements.helm.ingressTlsExpectations')} />
+        <Textarea id="mah-data-deps" label="External database or storage dependencies" optional value={helm.externalDataDependencies} onChange={(v) => updateHelm('externalDataDependencies', v)} error={error('requirements.helm.externalDataDependencies')} />
+      </div><div className="mt-5 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900"><ShieldAlert className="mt-0.5 shrink-0" size={18} /><p>Do not submit passwords, access tokens, kubeconfigs, private keys or raw credentials. SMEsCloud will arrange a secure exchange for confidential values during onboarding.</p></div></Panel> : <>
+        <Panel title="3. Container image components" description="Add each deployable service, worker, job, database or supporting component. Up to 30 components are accepted."><div className="grid gap-4 sm:grid-cols-2">
+          <Input id="mah-component-name" label="Component name" required value={componentDraft.name} onChange={(v) => updateComponent('name', v)} error={componentErrors.name} placeholder="API, Frontend, Worker..." />
+          <Select id="mah-component-type" label="Component type" required value={componentDraft.componentType} onChange={(v) => updateComponent('componentType', v as MahComponentType)} options={MAH_COMPONENT_TYPES.slice(0, 11)} error={componentErrors.componentType} />
+          {componentDraft.componentType === 'Other' && <Input id="mah-custom-type" label="Other component type" required value={componentDraft.customComponentType} onChange={(v) => updateComponent('customComponentType', v)} error={componentErrors.customComponentType} />}
+          <Input id="mah-image" label="Container image reference" required value={componentDraft.containerImage} onChange={(v) => updateComponent('containerImage', v)} error={componentErrors.containerImage} placeholder="ghcr.io/your-org/api:1.4.2" />
+          <Input id="mah-command" label="Entrypoint / command override" optional value={componentDraft.command} onChange={(v) => updateComponent('command', v)} error={componentErrors.command} />
+          <Input id="mah-arguments" label="Arguments" optional value={componentDraft.arguments} onChange={(v) => updateComponent('arguments', v)} error={componentErrors.arguments} />
+          <Input id="mah-replicas" label="Replicas" required type="number" min="1" step="1" value={componentDraft.replicas} onChange={(v) => updateComponent('replicas', v)} error={componentErrors.replicas} />
+          <div />
+          <Input id="mah-cpu-request" label="CPU request (vCPU per instance)" required type="number" min="0" step="any" value={componentDraft.cpuRequest} onChange={(v) => updateComponent('cpuRequest', v)} error={componentErrors.cpuRequest} />
+          <Input id="mah-cpu-limit" label="CPU limit (vCPU per instance)" optional type="number" min="0" step="any" value={componentDraft.cpuLimit} onChange={(v) => updateComponent('cpuLimit', v)} error={componentErrors.cpuLimit} hint="Must be at least the request when supplied." />
+          <Input id="mah-memory-request" label="Memory request (GiB per instance)" required type="number" min="0" step="any" value={componentDraft.memoryRequestGiB} onChange={(v) => updateComponent('memoryRequestGiB', v)} error={componentErrors.memoryRequestGiB} />
+          <Input id="mah-memory-limit" label="Memory limit (GiB per instance)" optional type="number" min="0" step="any" value={componentDraft.memoryLimitGiB} onChange={(v) => updateComponent('memoryLimitGiB', v)} error={componentErrors.memoryLimitGiB} hint="Must be at least the request when supplied." />
+          <Input id="mah-port" label="Container port" optional type="number" min="1" max="65535" step="1" value={componentDraft.port} onChange={(v) => updateComponent('port', v)} error={componentErrors.port} hint="Workers, CronJobs and one-time jobs may leave this blank." />
+          {componentDraft.port && <Select id="mah-protocol" label="Protocol" required value={componentDraft.protocol} onChange={(v) => updateComponent('protocol', v as 'TCP' | 'UDP')} options={['TCP', 'UDP']} error={componentErrors.protocol} />}
+          <Input id="mah-storage-size" label="Persistent storage size (GiB)" optional type="number" min="0" step="any" value={componentDraft.storageSizeGiB} onChange={(v) => updateComponent('storageSizeGiB', v)} error={componentErrors['storage.sizeGiB']} />
+          {componentDraft.storageSizeGiB && <><Input id="mah-mount" label="Persistent volume mount path" required value={componentDraft.mountPath} onChange={(v) => updateComponent('mountPath', v)} error={componentErrors['storage.mountPath']} placeholder="/var/lib/app" /><Select id="mah-access-mode" label="Storage access mode" optional value={componentDraft.accessMode} onChange={(v) => updateComponent('accessMode', v as ComponentDraft['accessMode'])} options={MAH_STORAGE_ACCESS_MODES} error={componentErrors['storage.accessMode']} /></>}
+          <Input id="mah-readiness" label="Readiness endpoint" optional value={componentDraft.readinessEndpoint} onChange={(v) => updateComponent('readinessEndpoint', v)} placeholder="/ready" />
+          <Input id="mah-liveness" label="Liveness endpoint" optional value={componentDraft.livenessEndpoint} onChange={(v) => updateComponent('livenessEndpoint', v)} placeholder="/health" />
+          {componentDraft.componentType === 'Scheduled Worker / CronJob' && <Input id="mah-schedule" label="Schedule expression" required value={componentDraft.schedule} onChange={(v) => updateComponent('schedule', v)} error={componentErrors.schedule} placeholder="0 2 * * *" />}
+          <Textarea id="mah-env" label="Environment variable names and non-sensitive values" optional value={componentDraft.environmentVariables} onChange={(v) => updateComponent('environmentVariables', v)} error={componentErrors.environmentVariables} hint="One NAME=value pair per line. Use secret references for sensitive values." />
+          <Textarea id="mah-component-secrets" label="Secret references" optional value={componentDraft.secretReferences} onChange={(v) => updateComponent('secretReferences', v)} error={componentErrors.secretReferences} hint="Names only, one per line." />
+          <div className="sm:col-span-2"><Textarea id="mah-init" label="Initialization or migration notes" optional value={componentDraft.initializationNotes} onChange={(v) => updateComponent('initializationNotes', v)} /></div>
+          <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-4"><label className="flex items-start gap-3"><input type="checkbox" checked={componentDraft.publiclyAccessible} onChange={(event) => updateComponent('publiclyAccessible', event.target.checked)} className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600" /><span><span className="block text-sm font-semibold text-slate-800">Request public access</span><span className="block text-xs leading-5 text-slate-500">This requests review only; it does not create an unrestricted ingress rule.</span></span></label>
+            {componentDraft.publiclyAccessible && <div className="mt-4 grid gap-4 sm:grid-cols-2"><Input id="mah-public-host" label="Public hostname" optional value={componentDraft.publicHostname} onChange={(v) => updateComponent('publicHostname', v)} error={componentErrors.publicHostname} placeholder="api.example.com" /><Input id="mah-public-path" label="Public path" optional value={componentDraft.publicPath} onChange={(v) => updateComponent('publicPath', v)} error={componentErrors.publicPath} placeholder="/api" /></div>}
+            {componentDraft.publiclyAccessible && componentDraft.componentType && isPrivateByDefaultComponent(componentDraft.componentType) && <p className="mt-3 flex gap-2 text-xs font-medium leading-5 text-amber-800"><ShieldAlert className="mt-0.5 shrink-0" size={16} />Databases, queues, caches, search and storage endpoints default to private. Public exposure requires explicit security and compatibility review.</p>}
+          </div>
+        </div><div className="mt-5 flex flex-wrap justify-end gap-3"><button type="button" onClick={() => { setComponentDraft(emptyComponent()); setEditingId(null); setComponentErrors({}); }} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600">Clear</button><button type="button" onClick={saveComponent} className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">{editingId ? 'Update component' : components.length ? 'Add another component' : 'Add component'}</button></div>
+        {notice && <p role="status" className="mt-3 text-xs font-medium text-brand-700">{notice}</p>}{error('requirements.components') && <ErrorText message={error('requirements.components')} />}
+        {components.length > 0 && <div className="mt-5 space-y-3"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">Added components</p>{components.map((component) => <div key={component.id} className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-semibold text-slate-900">{component.name} <span className="font-normal text-slate-500">({component.customComponentType || component.componentType})</span></p><p className="mt-1 truncate text-xs text-slate-600">{component.containerImage}</p><p className="mt-1 text-[11px] text-slate-500">{component.port ? `${component.protocol} ${component.port} · ` : 'No listening port · '}{component.replicas} replica{component.replicas === 1 ? '' : 's'} · {component.cpuRequest} vCPU request · {component.memoryRequestGiB} GiB request · {component.publiclyAccessible ? 'Public access requested' : 'Private'}</p></div><div className="flex shrink-0 gap-2"><button type="button" onClick={() => { setComponentDraft(toDraft(component)); setEditingId(component.id); setComponentErrors({}); }} className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">Edit</button><button type="button" onClick={() => removeComponent(component.id)} className="rounded-md border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600">Remove</button></div></div>)}</div>}
+        </Panel>
+
+        <Panel title="4. Dependencies" description="Describe configuration relationships. Kubernetes Pod startup ordering alone does not guarantee application readiness.">{components.length < 2 ? <p className="text-sm text-slate-500">Add at least two components to describe dependencies.</p> : <><div className="grid gap-4 sm:grid-cols-2"><Select id="mah-dep-source" label="Component" value={dependencyDraft.sourceComponentId} onChange={(v) => setDependencyDraft((current) => ({ ...current, sourceComponentId: v }))} options={componentOptions} labels={componentLabels} hint="The component that requires another component" /><Select id="mah-dep-target" label="Depends on" value={dependencyDraft.targetComponentId} onChange={(v) => setDependencyDraft((current) => ({ ...current, targetComponentId: v }))} options={componentOptions} labels={componentLabels} hint="The required component" /><div className="sm:col-span-2"><Input id="mah-dep-description" label="Dependency notes" optional value={dependencyDraft.description} onChange={(v) => setDependencyDraft((current) => ({ ...current, description: v }))} placeholder="API requires PostgreSQL connection and migrations" /></div></div><div className="mt-4 flex justify-end"><button type="button" onClick={addDependency} className="rounded-lg border border-brand-300 bg-brand-50 px-4 py-2 text-xs font-semibold text-brand-700">Add dependency</button></div></>}
+          {dependencies.length > 0 && <ul className="mt-4 space-y-2">{dependencies.map((dependency, index) => <li key={`${dependency.sourceComponentId}-${dependency.targetComponentId}`} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"><span><strong>{components.find((item) => item.id === dependency.sourceComponentId)?.name}</strong> depends on <strong>{components.find((item) => item.id === dependency.targetComponentId)?.name}</strong>{dependency.description ? ` — ${dependency.description}` : ''}</span><button type="button" onClick={() => setDependencies((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="font-semibold text-rose-600">Remove</button></li>)}</ul>}{error('requirements.dependencies') && <ErrorText message={error('requirements.dependencies')} />}
+        </Panel>
+      </>}
+
+      <Panel title={`${method === 'helm' ? '4' : '5'}. Operational requirements`}><div className="grid gap-4 sm:grid-cols-2"><Select id="mah-backup" label="Backup requirement" required value={backupRequirement} onChange={(v) => setBackupRequirement(v as typeof backupRequirement)} options={MAH_BACKUP_REQUIREMENTS} error={error('requirements.operationalRequirements.backupRequirement')} /><div className="sm:col-span-2"><Textarea id="mah-additional" label="Additional requirements / notes" optional value={additionalRequirements} onChange={setAdditionalRequirements} error={error('requirements.operationalRequirements.additionalRequirements')} /></div></div></Panel>
+
+      <Panel title={`${method === 'helm' ? '5' : '6'}. Review and submit`} description="This is an intake and quotation request, not a confirmed order or automatic deployment."><div className="grid gap-3 rounded-xl border border-brand-100 bg-brand-50/60 p-4 sm:grid-cols-2 lg:grid-cols-3">{[
+        ['Deployment method', method === 'helm' ? 'Helm Chart' : 'Container Images'], ['Source', sourceSummary || 'Not provided'], ['Application', application.name || 'Not provided'], ['Environment', application.environment], ['Domain', application.preferredDomain || 'Not provided'], ['Backup', backupRequirement], ...(method === 'helm' ? [['Chart version', helm.chartVersion || 'Not provided']] : [['Dependencies', String(dependencies.length)]])
+      ].map(([label, value]) => <div key={label}><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p><p className="mt-1 break-words text-xs font-semibold text-slate-800">{value}</p></div>)}</div>
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">SMEsCloud will review chart/image compatibility, deployment scope, security, network exposure, resources and pricing before provisioning. Approved customers receive read-only Headlamp access to authorized MAH namespaces after onboarding; this form does not grant access.</div>
+        <form id="workload-submit" onSubmit={submit} noValidate className="mt-6 scroll-mt-24 space-y-4"><SolutionStatusBanner status={status} errorMessage={statusMessage} successMessage="Thanks. Your application hosting request has been received for review." reference={reference} /><div className="grid gap-4 sm:grid-cols-2">
+          <Input id="mah-full-name" label="Full name" required value={contact.fullName} onChange={(v) => updateContact('fullName', v)} error={contactErrors.fullName} />
+          <Input id="mah-business-name" label="Business name" required value={contact.businessName} onChange={(v) => updateContact('businessName', v)} error={contactErrors.businessName} />
+          <Input id="mah-email" label="Work email" required type="email" value={contact.email} onChange={(v) => updateContact('email', v)} error={contactErrors.email} />
+          <CountrySelect id="mah-country" required value={contact.country} onChange={(v) => updateContact('country', v)} error={contactErrors.country} />
+          <Input id="mah-phone" label="Phone" optional type="tel" value={contact.phone} onChange={(v) => updateContact('phone', v)} />
+          <div className="sm:col-span-2"><Textarea id="mah-contact-notes" label="Additional contact notes" optional value={contact.message} onChange={(v) => updateContact('message', v)} error={contactErrors.message} hint="Do not include credentials or other secret values." /></div>
+        </div><SolutionPrivacyConsent id="mah-privacy" checked={contact.privacyConsent} onChange={(v) => updateContact('privacyConsent', v)} error={contactErrors.privacyConsent} /><SolutionHoneypot value={contact.honeypot} onChange={(v) => updateContact('honeypot', v)} />{security.widget}<div className="flex justify-end"><SolutionSubmitButton status={status} disabled={!security.token} /></div></form>
+      </Panel>
+    </div>
+  </div></section>;
 }
