@@ -1,3 +1,5 @@
+import { calculateMahQuote, type MahQuoteSnapshot } from './mah-quote';
+
 export const MAH_COMPONENT_TYPES = [
   'Web Frontend',
   'API / Backend',
@@ -15,6 +17,12 @@ export const MAH_COMPONENT_TYPES = [
   'Cache / Queue',
   'Storage'
 ] as const;
+
+export const MAH_RESOURCE_COMPONENT_TYPES = [
+  'Web Frontend', 'API / Backend', 'Worker', 'Scheduled Worker / CronJob',
+  'One-time Job', 'Database', 'Cache', 'Message Queue', 'Object Storage',
+  'Search Engine', 'Other'
+] as const satisfies readonly MahComponentType[];
 
 export const MAH_ENVIRONMENTS = ['Production', 'Staging', 'Development'] as const;
 export const MAH_BACKUP_REQUIREMENTS = ['Required', 'Not required', 'Need guidance'] as const;
@@ -102,8 +110,46 @@ export type MahRequirementsV2 = {
   };
 };
 
-export type MahValidationResult = {
-  requirements?: MahRequirementsV2;
+export type MahRuntimeCategory = 'continuous' | 'one-time-job';
+
+export type MahResourceComponent = {
+  id: string;
+  name: string;
+  componentType: MahComponentType;
+  customComponentType: string | null;
+  containerImage: string;
+  runtimeCategory: MahRuntimeCategory;
+  instanceCount: number;
+  vcpuPerInstance: number | null;
+  memoryGiBPerInstance: number | null;
+  /** Aggregate customer-visible logical storage; never multiplied by instances or Longhorn replicas. */
+  persistentStorageGiB: number;
+};
+
+export type MahRequirementsV3 = {
+  schemaVersion: 3;
+  deploymentMethod: 'helm' | 'images';
+  application: {
+    name: string;
+    description: string;
+    environment: MahEnvironment;
+  };
+  artifactReference: string;
+  resourceAssessmentRequested: boolean;
+  helm: {
+    chartReference: string;
+    estimatedTotalVcpu: number | null;
+    estimatedTotalMemoryGiB: number | null;
+    estimatedTotalStorageGiB: number | null;
+  } | null;
+  components: MahResourceComponent[];
+  quotation: MahQuoteSnapshot;
+};
+
+export type MahRequirements = MahRequirementsV2 | MahRequirementsV3;
+
+export type MahValidationResult<T extends MahRequirements = MahRequirements> = {
+  requirements?: T;
   errors: Record<string, string>;
 };
 
@@ -407,7 +453,7 @@ function validateDependencies(value: unknown, ids: Set<string>, errors: Record<s
   return result;
 }
 
-export function validateMahRequirements(value: unknown): MahValidationResult {
+function validateMahRequirementsV2(value: unknown): MahValidationResult {
   const errors: Record<string, string> = {};
   if (!isRecord(value)) return { errors: { requirements: 'Requirements are required.' } };
   const legacy = value.deploymentMethod === undefined && Array.isArray(value.components);
@@ -465,6 +511,161 @@ export function validateMahRequirements(value: unknown): MahValidationResult {
     },
     errors
   };
+}
+
+function nonNegativeNumber(
+  value: unknown, path: string, errors: Record<string, string>, required: boolean
+): number | null {
+  if (value === undefined || value === null || value === '') {
+    if (required) errors[path] = 'A non-negative number is required.';
+    return null;
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1000000) {
+    errors[path] = 'Enter a non-negative number.';
+    return null;
+  }
+  if (Math.round(value * 1000) !== value * 1000) errors[path] = 'Use no more than three decimal places.';
+  return value;
+}
+
+function optionalPositiveResource(value: unknown, path: string, errors: Record<string, string>): number | null {
+  if (value === undefined || value === null || value === '') return null;
+  const result = positiveNumber(value, path, errors);
+  if (result !== null && Math.round(result * 1000) !== result * 1000) errors[path] = 'Use no more than three decimal places.';
+  return result;
+}
+
+function validateMahRequirementsV3(value: Record<string, unknown>): MahValidationResult {
+  const errors: Record<string, string> = {};
+  const deploymentMethod = enumValue(value, 'deploymentMethod', 'requirements.deploymentMethod', ['helm', 'images'] as const, errors);
+  const applicationInput = isRecord(value.application) ? value.application : {};
+  if (!isRecord(value.application)) errors['requirements.application'] = 'Application details are required.';
+  const environment = enumValue(applicationInput, 'environment', 'requirements.application.environment', MAH_ENVIRONMENTS, errors);
+  const application = {
+    name: text(applicationInput, 'name', 'requirements.application.name', 200, errors, true),
+    description: text(applicationInput, 'description', 'requirements.application.description', 5000, errors, true),
+    environment: (environment || 'Production') as MahEnvironment
+  };
+  const artifactReference = text(value, 'artifactReference', 'requirements.artifactReference', 1000, errors);
+  if (artifactReference && SECRET_VALUE_PATTERN.test(artifactReference)) {
+    errors['requirements.artifactReference'] = 'Do not include registry credentials or secret values.';
+  }
+  if (typeof value.resourceAssessmentRequested !== 'boolean') {
+    errors['requirements.resourceAssessmentRequested'] = 'resourceAssessmentRequested must be true or false.';
+  }
+  const resourceAssessmentRequested = value.resourceAssessmentRequested === true;
+
+  let helm: MahRequirementsV3['helm'] = null;
+  const components: MahResourceComponent[] = [];
+  if (deploymentMethod === 'helm') {
+    const input = isRecord(value.helm) ? value.helm : {};
+    if (!isRecord(value.helm)) errors['requirements.helm'] = 'Helm chart details are required.';
+    const chartReference = text(input, 'chartReference', 'requirements.helm.chartReference', 1000, errors, true);
+    if (chartReference && SECRET_VALUE_PATTERN.test(chartReference)) {
+      errors['requirements.helm.chartReference'] = 'Do not include credentials or secret values.';
+    }
+    helm = {
+      chartReference,
+      estimatedTotalVcpu: optionalPositiveResource(input.estimatedTotalVcpu, 'requirements.helm.estimatedTotalVcpu', errors),
+      estimatedTotalMemoryGiB: optionalPositiveResource(input.estimatedTotalMemoryGiB, 'requirements.helm.estimatedTotalMemoryGiB', errors),
+      estimatedTotalStorageGiB: nonNegativeNumber(input.estimatedTotalStorageGiB, 'requirements.helm.estimatedTotalStorageGiB', errors, false)
+    };
+    if (value.components !== undefined && (!Array.isArray(value.components) || value.components.length > 0)) {
+      errors['requirements.components'] = 'Helm submissions must not include image components.';
+    }
+  } else if (deploymentMethod === 'images') {
+    if (!Array.isArray(value.components) || value.components.length === 0) {
+      errors['requirements.components'] = 'At least one component is required.';
+    } else if (value.components.length > MAX_COMPONENTS) {
+      errors['requirements.components'] = `No more than ${MAX_COMPONENTS} components are allowed.`;
+    } else {
+      value.components.forEach((raw, index) => {
+        const prefix = `requirements.components.${index}`;
+        if (!isRecord(raw)) {
+          errors[prefix] = 'Component must be an object.';
+          return;
+        }
+        const componentType = enumValue(raw, 'componentType', `${prefix}.componentType`, MAH_RESOURCE_COMPONENT_TYPES, errors);
+        const runtimeCategory = enumValue(raw, 'runtimeCategory', `${prefix}.runtimeCategory`, ['continuous', 'one-time-job'] as const, errors);
+        const image = text(raw, 'containerImage', `${prefix}.containerImage`, 1000, errors);
+        if (image && (!/^[A-Za-z0-9][A-Za-z0-9._/-]*(?::[A-Za-z0-9_][A-Za-z0-9._-]{0,127}|@sha256:[a-fA-F0-9]{64})?$/.test(image) || image.includes('://'))) {
+          errors[`${prefix}.containerImage`] = 'Enter an image reference without a URL scheme or credentials.';
+        }
+        const instanceCount = positiveNumber(raw.instanceCount, `${prefix}.instanceCount`, errors);
+        if (instanceCount !== null && !Number.isSafeInteger(instanceCount)) errors[`${prefix}.instanceCount`] = 'Instance count must be a positive whole number.';
+        const requireCompute = !resourceAssessmentRequested;
+        const vcpuPerInstance = requireCompute
+          ? positiveNumber(raw.vcpuPerInstance, `${prefix}.vcpuPerInstance`, errors)
+          : optionalPositiveResource(raw.vcpuPerInstance, `${prefix}.vcpuPerInstance`, errors);
+        const memoryGiBPerInstance = requireCompute
+          ? positiveNumber(raw.memoryGiBPerInstance, `${prefix}.memoryGiBPerInstance`, errors)
+          : optionalPositiveResource(raw.memoryGiBPerInstance, `${prefix}.memoryGiBPerInstance`, errors);
+        if (vcpuPerInstance !== null && Math.round(vcpuPerInstance * 1000) !== vcpuPerInstance * 1000) {
+          errors[`${prefix}.vcpuPerInstance`] = 'Use no more than three decimal places.';
+        }
+        if (memoryGiBPerInstance !== null && Math.round(memoryGiBPerInstance * 1000) !== memoryGiBPerInstance * 1000) {
+          errors[`${prefix}.memoryGiBPerInstance`] = 'Use no more than three decimal places.';
+        }
+        const persistentStorageGiB = nonNegativeNumber(raw.persistentStorageGiB, `${prefix}.persistentStorageGiB`, errors, true);
+        components.push({
+          id: text(raw, 'id', `${prefix}.id`, 200, errors, true),
+          name: text(raw, 'name', `${prefix}.name`, 255, errors, true),
+          componentType: (componentType || 'Other') as MahComponentType,
+          customComponentType: componentType === 'Other'
+            ? text(raw, 'customComponentType', `${prefix}.customComponentType`, 255, errors, true)
+            : null,
+          containerImage: image,
+          runtimeCategory: (runtimeCategory || 'continuous') as MahRuntimeCategory,
+          instanceCount: instanceCount ?? 1,
+          vcpuPerInstance,
+          memoryGiBPerInstance,
+          persistentStorageGiB: persistentStorageGiB ?? 0
+        });
+      });
+    }
+    if (value.helm !== undefined && value.helm !== null) errors['requirements.helm'] = 'Image submissions must not include Helm details.';
+  }
+
+  const ids = new Set<string>();
+  components.forEach((component, index) => {
+    if (ids.has(component.id)) errors[`requirements.components.${index}.id`] = 'Component IDs must be unique within a submission.';
+    ids.add(component.id);
+  });
+  if (Object.keys(errors).length) return { errors };
+
+  // Submitted monetary values are deliberately ignored. The API always stores
+  // this freshly calculated server-side snapshot.
+  const quotation = calculateMahQuote({
+    deploymentMethod: deploymentMethod as 'helm' | 'images',
+    components,
+    resourceAssessmentRequested,
+    helmEstimates: helm ? {
+      totalVcpu: helm.estimatedTotalVcpu,
+      totalMemoryGiB: helm.estimatedTotalMemoryGiB,
+      totalStorageGiB: helm.estimatedTotalStorageGiB
+    } : null
+  });
+  return {
+    requirements: {
+      schemaVersion: 3,
+      deploymentMethod: deploymentMethod as 'helm' | 'images',
+      application,
+      artifactReference,
+      resourceAssessmentRequested,
+      helm,
+      components,
+      quotation
+    },
+    errors
+  };
+}
+
+export function validateMahRequirements(value: MahRequirementsV2): MahValidationResult<MahRequirementsV2>;
+export function validateMahRequirements(value: MahRequirementsV3): MahValidationResult<MahRequirementsV3>;
+export function validateMahRequirements(value: unknown): MahValidationResult;
+export function validateMahRequirements(value: unknown): MahValidationResult {
+  if (isRecord(value) && value.schemaVersion === 3) return validateMahRequirementsV3(value);
+  return validateMahRequirementsV2(value);
 }
 
 export function isPrivateByDefaultComponent(type: MahComponentType): boolean {

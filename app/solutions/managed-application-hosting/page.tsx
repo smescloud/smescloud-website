@@ -15,17 +15,14 @@ export const metadata: Metadata = {
 };
 
 const appRequirements = [
-  'Helm repository or OCI chart reference',
-  'Container image references',
-  'Services and dependencies',
-  'Ports and connectivity',
-  'CPU, memory and replicas',
-  'Storage and database needs',
-  'Environment variables',
-  'Secret names',
-  'Domains and public endpoints',
-  'Health checks',
-  'Backup requirements'
+  'Application name and description',
+  'Helm chart or container-image path',
+  'Artifact reference when available',
+  'Application environment',
+  'Continuous services and one-time Jobs',
+  'Application instance counts',
+  'vCPU and RAM per instance',
+  'Aggregate logical persistent SSD'
 ];
 
 const handledResponsibilities = [
@@ -118,7 +115,7 @@ export default function ManagedApplicationHostingPage() {
                   href="#workload"
                   className="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
                 >
-                  Describe Your Workload
+                  Configure Resources
                 </a>
                 <a
                   href="#requirements"
@@ -145,7 +142,7 @@ export default function ManagedApplicationHostingPage() {
                 Two deployment paths, one managed service.
               </h2>
               <p className="mt-4 text-lg leading-8 text-slate-600">
-                Supply a pinned chart from an HTTPS Helm repository or OCI registry, or describe the individual images that make up your application. Both paths receive security and compatibility assessment before approval.
+                Supply a Helm chart reference or list the components that make up your application. You only need to describe the resources; SMEsCloud designs the Kubernetes networking, secrets, health checks and deployment structure after approval.
               </p>
 
               <ul className="mt-6 grid gap-3 text-sm leading-7 text-slate-600 sm:grid-cols-2">
@@ -169,7 +166,7 @@ export default function ManagedApplicationHostingPage() {
                   href="#workload"
                   className="inline-flex items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
                 >
-                  View Workload Requirements
+                  Open Resource Calculator
                 </a>
               </div>
             </div>
@@ -239,7 +236,7 @@ export default function ManagedApplicationHostingPage() {
               Bring the application. Leave the production plumbing to us.
             </h2>
             <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-slate-600">
-              Tell us how your workload runs. We review the architecture, resources and implementation effort, then provide a clear deployment scope and monthly estimate before anything is provisioned.
+              Describe the application and its CPU, RAM and logical storage requirements. We show an illustrative resource subtotal, then review compatibility, capacity and implementation scope before anything is provisioned.
             </p>
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -247,7 +244,7 @@ export default function ManagedApplicationHostingPage() {
                 href="#workload-submit"
                 className="inline-flex items-center justify-center rounded-full bg-brand-600 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
               >
-                Submit Workload Requirements
+                Request a Resource Quotation
               </a>
               <a
                 href="/contact"

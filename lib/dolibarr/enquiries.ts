@@ -8,7 +8,7 @@
 
 import { createHash } from 'crypto';
 import { errorCategory, logSubmissionEvent } from '../submission-log';
-import type { MahComponent, MahRequirementsV2 } from '../managed-application-hosting';
+import type { MahComponent, MahRequirements, MahResourceComponent } from '../managed-application-hosting';
 import { DolibarrApiError, dolibarrRequest } from './client';
 import {
   buildDolibarrProjectExtraFields,
@@ -201,16 +201,16 @@ function existingProjectResult(project: DolibarrProject): DolibarrEnquiryResult 
   };
 }
 
-function getHostingRequirements(enquiry: WebsiteEnquiry): MahRequirementsV2 | ManagedHostingComponent[] {
+function getHostingRequirements(enquiry: WebsiteEnquiry): MahRequirements | ManagedHostingComponent[] {
   const requirements = enquiry.requirements;
-  if (requirements?.schemaVersion === 2 && (requirements.deploymentMethod === 'helm' || requirements.deploymentMethod === 'images')) {
-    return requirements as unknown as MahRequirementsV2;
+  if ((requirements?.schemaVersion === 2 || requirements?.schemaVersion === 3) && (requirements.deploymentMethod === 'helm' || requirements.deploymentMethod === 'images')) {
+    return requirements as unknown as MahRequirements;
   }
   const components = requirements?.components;
   return Array.isArray(components) ? components as ManagedHostingComponent[] : [];
 }
 
-function getHostingComponents(enquiry: WebsiteEnquiry): Array<MahComponent | ManagedHostingComponent> {
+function getHostingComponents(enquiry: WebsiteEnquiry): Array<MahComponent | MahResourceComponent | ManagedHostingComponent> {
   const requirements = getHostingRequirements(enquiry);
   return Array.isArray(requirements) ? requirements : requirements.deploymentMethod === 'images' ? requirements.components : [];
 }

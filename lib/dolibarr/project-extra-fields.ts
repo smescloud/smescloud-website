@@ -1,4 +1,4 @@
-import type { MahComponent, MahComponentType, MahRequirementsV2 } from '../managed-application-hosting';
+import type { MahComponent, MahComponentType, MahRequirements, MahResourceComponent } from '../managed-application-hosting';
 
 export type ManagedBusinessApplicationRequirements = Record<string, unknown>;
 
@@ -380,27 +380,36 @@ export function storageToGb(storage: ManagedHostingStorage | null): number {
 }
 
 export function mapManagedApplicationHostingProject(
-  requirementsOrComponents: MahRequirementsV2 | ManagedHostingComponent[], submissionId: string
+  requirementsOrComponents: MahRequirements | ManagedHostingComponent[], submissionId: string
 ): DolibarrProjectExtraFields {
   const components = Array.isArray(requirementsOrComponents)
     ? requirementsOrComponents
     : requirementsOrComponents.components;
   const fields = baseProjectFields('managed_application_hosting', submissionId);
   fields.options_component_count = components.length;
-  fields.options_total_requested_cpu = components.reduce((sum, component) => sum + ('cpuRequest' in component ? component.cpuRequest : component.cpu), 0);
-  fields.options_total_requested_memory_gb = components.reduce((sum, component) => sum + ('memoryRequestGiB' in component ? component.memoryRequestGiB : component.memory), 0);
+  fields.options_total_requested_cpu = components.reduce((sum, component) => {
+    if ('runtimeCategory' in component) return sum + (component.runtimeCategory === 'continuous' ? (component.vcpuPerInstance ?? 0) * component.instanceCount : 0);
+    if ('cpuRequest' in component) return sum + (component.componentType === 'One-time Job' ? 0 : component.cpuRequest * component.replicas);
+    return sum + component.cpu * component.replicas;
+  }, 0);
+  fields.options_total_requested_memory_gb = components.reduce((sum, component) => {
+    if ('runtimeCategory' in component) return sum + (component.runtimeCategory === 'continuous' ? (component.memoryGiBPerInstance ?? 0) * component.instanceCount : 0);
+    if ('memoryRequestGiB' in component) return sum + (component.componentType === 'One-time Job' ? 0 : component.memoryRequestGiB * component.replicas);
+    return sum + component.memory * component.replicas;
+  }, 0);
   fields.options_total_requested_storage_gb = components.reduce((sum, component) => {
+    if ('runtimeCategory' in component) return sum + component.persistentStorageGiB;
     if (!component.storage) return sum;
     return sum + ('sizeGiB' in component.storage ? component.storage.sizeGiB : storageToGb(component.storage));
   }, 0);
-  fields.options_public_component_count = components.filter((component) => component.publiclyAccessible).length;
+  fields.options_public_component_count = components.filter((component) => 'publiclyAccessible' in component && component.publiclyAccessible).length;
   // The complete, validated document is the audit snapshot. Project Tasks hold
   // the supported current component fields for image-based submissions.
   fields.options_workload_definition_json = JSON.stringify(requirementsOrComponents);
   return fields;
 }
 
-export function mapManagedApplicationHostingComponent(component: ManagedHostingComponent | MahComponent): DolibarrProjectExtraFields {
+export function mapManagedApplicationHostingComponent(component: ManagedHostingComponent | MahComponent | MahResourceComponent): DolibarrProjectExtraFields {
   const componentTypes: Record<MahComponentType, string> = {
     'Web Frontend': 'web_service', 'API / Backend': 'web_service', 'Web Service': 'web_service',
     Database: 'database', Worker: 'worker', 'Scheduled Worker / CronJob': 'worker',
@@ -408,20 +417,26 @@ export function mapManagedApplicationHostingComponent(component: ManagedHostingC
     'Cache / Queue': 'cache_queue', 'Object Storage': 'storage', Storage: 'storage',
     'Search Engine': 'other', Other: 'other'
   };
+  const resourceOrder = 'runtimeCategory' in component;
   const modern = 'cpuRequest' in component;
   const fields: DolibarrProjectExtraFields = {
     options_component_source_id: component.id,
     options_component_type: componentTypes[component.componentType],
     options_container_image: component.containerImage,
-    options_replicas: component.replicas,
-    options_component_requested_cpu: modern ? component.cpuRequest : component.cpu,
-    options_component_requested_memory_gb: modern ? component.memoryRequestGiB : component.memory,
-    options_publicly_accessible: component.publiclyAccessible ? 1 : 0,
+    options_replicas: resourceOrder ? component.instanceCount : component.replicas,
+    options_publicly_accessible: !resourceOrder && component.publiclyAccessible ? 1 : 0,
     options_component_status: 'requested'
   };
-  if (component.port !== null) fields.options_container_port = component.port;
+  const cpu = resourceOrder ? component.vcpuPerInstance : modern ? component.cpuRequest : component.cpu;
+  const memory = resourceOrder ? component.memoryGiBPerInstance : modern ? component.memoryRequestGiB : component.memory;
+  if (cpu !== null) fields.options_component_requested_cpu = cpu;
+  if (memory !== null) fields.options_component_requested_memory_gb = memory;
+  if (!resourceOrder && component.port !== null) fields.options_container_port = component.port;
   if (component.componentType === 'Other' && component.customComponentType) fields.options_custom_component_type = component.customComponentType;
-  if (component.storage) {
+  if (resourceOrder && component.persistentStorageGiB > 0) {
+    fields.options_component_requested_storage_value = component.persistentStorageGiB;
+    fields.options_component_requested_storage_unit = 'gb';
+  } else if (!resourceOrder && component.storage) {
     fields.options_component_requested_storage_value = modern ? component.storage.sizeGiB : component.storage.value;
     fields.options_component_requested_storage_unit = modern ? 'gb' : component.storage.unit.toLowerCase();
   }

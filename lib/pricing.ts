@@ -34,6 +34,25 @@ export type BusinessApplicationPlan = {
   featured: boolean;
 };
 
+/**
+ * PROVISIONAL MAH RESOURCE TARIFF
+ *
+ * These illustrative rates are intentionally centralized here. They are used
+ * for estimates only; an accepted quotation remains subject to compatibility
+ * and capacity review.
+ */
+export const provisionalMahResourceTariff = {
+  version: 'mah-resource-eur-2026-01',
+  currency: 'EUR' as const,
+  vatExclusive: true as const,
+  billingPeriod: 'monthly' as const,
+  cpuPerVcpuCents: 200,
+  memoryPerGiBCents: 100,
+  logicalSsdPerGiBCents: 10,
+  minimumMonthlyCents: 300,
+  includedStorageReplicas: 2
+};
+
 const reviewedPlanFeatures = [
   'Compatible business application deployment through managed onboarding',
   'Subdomain or your own domain',
@@ -110,8 +129,8 @@ export const pricingModels: PricingModel[] = [
   {
     solutionId: 'mah',
     baseDescription:
-      'Managed Application Hosting pricing combines a fixed management component with the CPU, memory, storage, environments, and operational options selected for the workload.',
-    placeholder: 'Pricing details are finalized after workload assessment.',
+      'Managed Application Hosting resource estimates combine continuous CPU, continuous memory and logical persistent storage, subject to a minimum application-resource charge and review.',
+    placeholder: 'An illustrative subtotal is shown before compatibility and capacity review.',
     categories: [
       { key: 'base', label: 'Base management/platform fee', description: 'Fixed operating and monitoring support for the hosted application.' },
       { key: 'cpu', label: 'CPU', description: 'Allocated CPU capacity for the workload.' },

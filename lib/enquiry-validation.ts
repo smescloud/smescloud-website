@@ -196,8 +196,10 @@ function validateManagedKubernetesNamespace(value: unknown): ValidationResult {
 }
 
 function validateManagedApplicationHosting(value: unknown): ValidationResult {
-  const result = validateMahRequirements(value);
-  return { requirements: result.requirements as unknown as Record<string, unknown> | undefined, errors: result.errors };
+  // The MAH validator normalizes legacy/v2 documents and, for v3, replaces any
+  // client-provided quotation with the deterministic server-side snapshot.
+  const { requirements, errors } = validateMahRequirements(value);
+  return { requirements: requirements as unknown as Record<string, unknown> | undefined, errors };
 }
 
 export function validateServiceRequirements(formType: EnquiryFormType, value: unknown): ValidationResult {
